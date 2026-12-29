@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NextU – Nâng cấp kỹ năng, Mở khóa sự nghiệp</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #F6F9FB; color: #21244D; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .nexi-float { animation: float 3s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #9543A7; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATION (Góc dưới phải, tách biệt với Nexi ở trên) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs pointer-events-none"></div>
+
+  <!-- HEADER (Chỉ giữ logo & chữ NextU gọn đẹp) -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-100 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 gap-3">
+        <button onclick="navigate('home')" class="flex items-center gap-3 text-left shrink-0 group">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#21244D] via-[#4A26AB] to-[#E350A8] flex items-center justify-center text-white font-black text-xl shadow-md group-hover:scale-105 transition">
+            N<span class="text-[#B8E7EA]">U</span>
+          </div>
+          <span class="font-extrabold text-[#21244D] text-2xl tracking-tight">NextU</span>
+        </button>
+
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#B8E7EA]/40 border border-[#B8E7EA] text-[#21244D] text-sm font-extrabold">
+            <span>⚡</span>
+            <span id="header-xp">0</span> XP
+          </div>
+          <div class="hidden sm:flex items-center px-4 py-2 rounded-full bg-[#21244D] text-white text-sm font-bold shadow-sm" id="header-user-name">
+            Nguyễn Văn A
+          </div>
+          <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl text-[#21244D] hover:bg-gray-100 transition" aria-label="Menu">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div id="mobile-nav" class="hidden lg:hidden pb-3 pt-1 flex flex-col gap-1 border-t border-gray-100">
+        <button data-tab="home" onclick="navigate('home'); toggleMobileMenu()" class="nav-btn text-left px-3.5 py-2.5 rounded-xl text-sm font-bold">🏠 Trang chủ</button>
+        <button data-tab="placement" onclick="navigate('placement'); toggleMobileMenu()" class="nav-btn text-left px-3.5 py-2.5 rounded-xl text-sm font-bold">🎯 Bài đầu vào</button>
+        <button data-tab="roadmap" onclick="navigate('roadmap'); toggleMobileMenu()" class="nav-btn text-left px-3.5 py-2.5 rounded-xl text-sm font-bold">🗺️ Bản đồ 8 bậc</button>
+        <button data-tab="arena" onclick="navigate('arena'); toggleMobileMenu()" class="nav-btn text-left px-3.5 py-2.5 rounded-xl text-sm font-bold">🤖 Đấu trường AI</button>
+        <button data-tab="results" onclick="navigate('results'); toggleMobileMenu()" class="nav-btn text-left px-3.5 py-2.5 rounded-xl text-sm font-bold">📊 Kết quả</button>
+        <button data-tab="profile" onclick="navigate('profile'); toggleMobileMenu()" class="nav-btn text-left px-3.5 py-2.5 rounded-xl text-sm font-bold">📁 Hồ sơ năng lực</button>
+        <button data-tab="pricing" onclick="navigate('pricing'); toggleMobileMenu()" class="nav-btn text-left px-3.5 py-2.5 rounded-xl text-sm font-bold">💎 Gói dịch vụ</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- THANH TRẠNG THÁI -->
+  <div class="bg-[#21244D] text-white text-sm sm:text-base py-3 px-4 shadow-xs">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#B8E7EA] animate-pulse"></span>
+        <span>Xin chào, <strong id="topbar-user-name" class="text-white font-extrabold">Nguyễn Văn A</strong> • Ngành QTCL GD</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Nút gạt Demo trình bày giảng viên -->
+        <label class="flex items-center gap-2 cursor-pointer bg-white/10 hover:bg-white/20 px-3 py-1 rounded-full border border-white/20 transition select-none" title="Gạt để trình bày nhanh trạng thái hoàn thành 8/8 bậc & 12/12 tình huống">
+          <input id="demo-complete-toggle" type="checkbox" onchange="toggleDemoComplete(this.checked)" class="sr-only peer" />
+          <div class="relative w-9 h-5 bg-gray-400/70 rounded-full peer peer-checked:bg-emerald-400 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+          <span id="demo-complete-label" class="text-xs font-extrabold text-[#B8E7EA]">Demo: Chưa xong</span>
+        </label>
+        <span class="text-[#B8E7EA] font-extrabold">Lượt AI: ∞ Không giới hạn</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYOUT CHÍNH -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- SIDEBAR DESKTOP -->
+    <aside class="hidden lg:block lg:col-span-3 sticky top-24">
+      <div class="bg-white rounded-3xl p-4 border border-gray-100 shadow-sm space-y-2">
+        <div class="px-3 pb-2 text-xs font-extrabold text-[#4A26AB] uppercase tracking-wider">Danh mục</div>
+        <button data-tab="home" onclick="navigate('home')" class="nav-btn w-full text-left px-4 py-3.5 rounded-2xl text-base font-extrabold transition flex items-center gap-3 hover:bg-[#B8E7EA]/25 hover:translate-x-0.5"><span class="text-xl">🏠</span> Trang chủ</button>
+        <button data-tab="placement" onclick="navigate('placement')" class="nav-btn w-full text-left px-4 py-3.5 rounded-2xl text-base font-extrabold transition flex items-center gap-3 hover:bg-[#B8E7EA]/25 hover:translate-x-0.5"><span class="text-xl">🎯</span> Bài đầu vào</button>
+        <button data-tab="roadmap" onclick="navigate('roadmap')" class="nav-btn w-full text-left px-4 py-3.5 rounded-2xl text-base font-extrabold transition flex items-center gap-3 hover:bg-[#B8E7EA]/25 hover:translate-x-0.5"><span class="text-xl">🗺️</span> Bản đồ 8 bậc</button>
+        <button data-tab="arena" onclick="navigate('arena')" class="nav-btn w-full text-left px-4 py-3.5 rounded-2xl text-base font-extrabold transition flex items-center gap-3 hover:bg-[#B8E7EA]/25 hover:translate-x-0.5"><span class="text-xl">🤖</span> Đấu trường AI</button>
+        <button data-tab="results" onclick="navigate('results')" class="nav-btn w-full text-left px-4 py-3.5 rounded-2xl text-base font-extrabold transition flex items-center gap-3 hover:bg-[#B8E7EA]/25 hover:translate-x-0.5"><span class="text-xl">📊</span> Kết quả</button>
+        <button data-tab="profile" onclick="navigate('profile')" class="nav-btn w-full text-left px-4 py-3.5 rounded-2xl text-base font-extrabold transition flex items-center gap-3 hover:bg-[#B8E7EA]/25 hover:translate-x-0.5"><span class="text-xl">📁</span> Hồ sơ năng lực</button>
+        <button data-tab="pricing" onclick="navigate('pricing')" class="nav-btn w-full text-left px-4 py-3.5 rounded-2xl text-base font-extrabold transition flex items-center gap-3 hover:bg-[#B8E7EA]/25 hover:translate-x-0.5"><span class="text-xl">💎</span> Gói dịch vụ</button>
+      </div>
+    </aside>
+
+    <!-- NỘI DUNG CÁC TAB -->
+    <main class="lg:col-span-9 min-w-0 space-y-6">
+
+      <!-- ==================== TAB 1: TRANG CHỦ ==================== -->
+      <section id="tab-home" class="tab-section fade-in space-y-6">
+        <!-- Hero Banner -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#21244D] via-[#4A26AB] to-[#E350A8] text-white p-6 sm:p-8 shadow-xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-8 space-y-4">
+              <h1 class="text-3xl sm:text-4xl font-extrabold leading-snug tracking-tight drop-shadow-sm">
+                Nâng cấp kỹ năng –<br /><span class="text-[#B8E7EA]">Mở khóa sự nghiệp</span>
+              </h1>
+              <p class="text-sm sm:text-base text-white/95 max-w-xl leading-relaxed">
+                Luyện tập 3 trụ cột <strong>Năng lực số (KS)</strong>, <strong>Kỹ năng nghề (KN)</strong> và <strong>Kỹ năng mềm (KM)</strong> qua tình huống nhập vai cùng AI không giới hạn lượt.
+              </p>
+              <div class="flex flex-wrap gap-3 pt-1">
+                <button onclick="navigate('placement')" class="px-6 py-3.5 rounded-2xl bg-[#B8E7EA] text-[#21244D] font-extrabold text-base hover:bg-white transition shadow-md">🎯 Làm bài đầu vào (12 câu)</button>
+                <button onclick="openScenario('T01')" class="px-6 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-base transition">🤖 Xem thử tình huống Bậc 1</button>
+              </div>
+            </div>
+
+            <!-- Linh vật Nexi -->
+            <div class="lg:col-span-4 flex flex-col items-center">
+              <div class="bg-white/15 backdrop-blur border border-white/25 rounded-3xl p-5 w-full max-w-xs text-center shadow-lg">
+                <div class="nexi-float w-28 h-28 mx-auto mb-2">
+                  <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                    <polygon points="60,10 88,20 60,30 32,20" fill="#21244D"/>
+                    <rect x="46" y="22" width="28" height="7" rx="2" fill="#4A26AB"/>
+                    <line x1="88" y1="20" x2="92" y2="34" stroke="#E350A8" stroke-width="2.5"/>
+                    <circle cx="92" cy="35" r="3" fill="#E350A8"/>
+                    <ellipse cx="60" cy="70" rx="34" ry="38" fill="#21244D"/>
+                    <ellipse cx="60" cy="76" rx="23" ry="27" fill="#FFFFFF"/>
+                    <ellipse cx="24" cy="70" rx="9" ry="20" transform="rotate(18 24 70)" fill="#4A26AB"/>
+                    <ellipse cx="96" cy="70" rx="9" ry="20" transform="rotate(-18 96 70)" fill="#4A26AB"/>
+                    <path d="M34 55 Q60 66 86 55 L84 63 Q60 74 36 63 Z" fill="#B8E7EA"/>
+                    <rect x="70" y="60" width="9" height="18" rx="4" fill="#E350A8" transform="rotate(-8 70 60)"/>
+                    <circle cx="48" cy="46" r="4.5" fill="#111827"/>
+                    <circle cx="72" cy="46" r="4.5" fill="#111827"/>
+                    <circle cx="49.5" cy="44.5" r="1.5" fill="#FFFFFF"/>
+                    <circle cx="73.5" cy="44.5" r="1.5" fill="#FFFFFF"/>
+                    <circle cx="40" cy="52" r="4" fill="#E350A8" opacity="0.6"/>
+                    <circle cx="80" cy="52" r="4" fill="#E350A8" opacity="0.6"/>
+                    <polygon points="54,50 66,50 60,58" fill="#F59E0B"/>
+                    <ellipse cx="47" cy="108" rx="9" ry="4.5" fill="#F59E0B"/>
+                    <ellipse cx="73" cy="108" rx="9" ry="4.5" fill="#F59E0B"/>
+                  </svg>
+                </div>
+                <div class="inline-block px-3 py-1 rounded-full bg-[#B8E7EA] text-[#21244D] text-xs font-extrabold mb-2">Nexi</div>
+                <p id="nexi-home-quote" class="text-sm text-white font-semibold leading-relaxed min-h-[44px]">
+                  "Chào bạn, mình là Nexi! Hoàn thành bài đầu vào để mở khóa Bản đồ 8 bậc nhé."
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bảng xếp hạng Top 5 -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#B8E7EA] shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-2xl font-extrabold text-[#21244D] flex items-center gap-2">
+                <span>🏆</span> Bảng xếp hạng Top 5
+              </h2>
+              <p class="text-sm text-gray-500 mt-0.5">Cập nhật theo XP luyện tập tích lũy của sinh viên QTCL GD.</p>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#4A26AB] to-[#E350A8] text-white text-xs font-extrabold shadow-xs">Tuần này</span>
+          </div>
+          <div id="home-leaderboard" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Số liệu khảo sát + Tiêu chí đạt được -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#B8E7EA] shadow-sm space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-2xl font-extrabold text-[#21244D]">📊 Số liệu khảo sát nhu cầu sinh viên</h2>
+              <p class="text-sm text-gray-500 mt-0.5">Theo khảo sát thực tế của nhóm dự án NextU (Ngành QTCL GD).</p>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-full bg-[#4A26AB]/10 text-[#4A26AB] text-xs font-extrabold self-start">3 trụ cột: KS • KN • KM</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="group p-5 rounded-3xl border-2 border-[#4A26AB]/20 bg-gradient-to-br from-[#B8E7EA]/35 via-white to-white hover:border-[#4A26AB] hover:shadow-lg hover:-translate-y-1 transition-all duration-200 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-4xl font-extrabold text-[#4A26AB] tracking-tight">76%</div>
+                <span class="w-10 h-10 rounded-xl bg-[#4A26AB]/10 text-xl flex items-center justify-center shrink-0 group-hover:scale-110 transition">📁</span>
+              </div>
+              <p class="text-sm sm:text-base font-bold text-[#21244D] leading-snug">Sinh viên quan tâm đến hồ sơ minh chứng năng lực</p>
+              <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-[#4A26AB] to-[#9543A7]" style="width:76%"></div></div>
+            </div>
+
+            <div class="group p-5 rounded-3xl border-2 border-[#9543A7]/20 bg-gradient-to-br from-[#4A26AB]/10 via-white to-white hover:border-[#9543A7] hover:shadow-lg hover:-translate-y-1 transition-all duration-200 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-4xl font-extrabold text-[#9543A7] tracking-tight">71%</div>
+                <span class="w-10 h-10 rounded-xl bg-[#9543A7]/10 text-xl flex items-center justify-center shrink-0 group-hover:scale-110 transition">🤖</span>
+              </div>
+              <p class="text-sm sm:text-base font-bold text-[#21244D] leading-snug">Quan tâm đến AI và các công cụ số ứng dụng</p>
+              <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-[#9543A7] to-[#E350A8]" style="width:71%"></div></div>
+            </div>
+
+            <div class="group p-5 rounded-3xl border-2 border-[#E350A8]/25 bg-gradient-to-br from-[#E350A8]/15 via-white to-white hover:border-[#E350A8] hover:shadow-lg hover:-translate-y-1 transition-all duration-200 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-4xl font-extrabold text-[#E350A8] tracking-tight">65%</div>
+                <span class="w-10 h-10 rounded-xl bg-[#E350A8]/15 text-xl flex items-center justify-center shrink-0 group-hover:scale-110 transition">🎭</span>
+              </div>
+              <p class="text-sm sm:text-base font-bold text-[#21244D] leading-snug">Muốn trải nghiệm tình huống nghề nghiệp thực tế</p>
+              <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-[#21244D] to-[#4A26AB]" style="width:65%"></div></div>
+            </div>
+          </div>
+
+          <!-- Tiêu chí đạt được -->
+          <div class="pt-5 border-t border-gray-100 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xl font-extrabold text-[#21244D] flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#4A26AB] to-[#E350A8] text-white flex items-center justify-center text-base shadow-sm">🎯</span>
+                Tiêu chí đạt được khi học cùng NextU
+              </h3>
+              <span class="px-3 py-1 rounded-full bg-[#B8E7EA]/50 text-[#21244D] text-xs font-bold">4 giá trị cốt lõi</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="group relative overflow-hidden p-5 rounded-2xl border-2 border-[#4A26AB]/15 bg-gradient-to-br from-[#4A26AB]/5 via-white to-white hover:border-[#4A26AB] hover:shadow-lg hover:-translate-y-1 transition-all duration-200">
+                <div class="h-1.5 w-full bg-gradient-to-r from-[#4A26AB] to-[#9543A7] absolute top-0 left-0"></div>
+                <div class="flex items-start justify-between mb-3 pt-1">
+                  <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#4A26AB] to-[#9543A7] text-white flex items-center justify-center text-xl shadow-md">📘</span>
+                  <span class="text-2xl font-black text-[#4A26AB]/20">01</span>
+                </div>
+                <div class="text-lg sm:text-xl font-extrabold text-[#21244D] mb-2">Chuẩn khung năng lực số</div>
+                <p class="text-sm sm:text-base text-gray-600 leading-relaxed mb-3">Bám sát 6 miền năng lực số (Thông tư 02/2025/TT-BGDĐT) và 3 trụ cột KS – KN – KM.</p>
+                <span class="inline-block px-2.5 py-1 rounded-full bg-[#4A26AB]/10 text-[#4A26AB] text-xs font-bold">6 miền • 3 trụ cột</span>
+              </div>
+
+              <div class="group relative overflow-hidden p-5 rounded-2xl border-2 border-[#9543A7]/15 bg-gradient-to-br from-[#9543A7]/5 via-white to-white hover:border-[#9543A7] hover:shadow-lg hover:-translate-y-1 transition-all duration-200">
+                <div class="h-1.5 w-full bg-gradient-to-r from-[#9543A7] to-[#E350A8] absolute top-0 left-0"></div>
+                <div class="flex items-start justify-between mb-3 pt-1">
+                  <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#9543A7] to-[#E350A8] text-white flex items-center justify-center text-xl shadow-md">🤖</span>
+                  <span class="text-2xl font-black text-[#9543A7]/20">02</span>
+                </div>
+                <div class="text-lg sm:text-xl font-extrabold text-[#21244D] mb-2">Luyện tình huống thực tế</div>
+                <p class="text-sm sm:text-base text-gray-600 leading-relaxed mb-3">Thực hành 12 tình huống nhập vai QTCL GD cùng AI linh hoạt, không giới hạn lượt.</p>
+                <span class="inline-block px-2.5 py-1 rounded-full bg-[#9543A7]/10 text-[#9543A7] text-xs font-bold">12 tình huống AI</span>
+              </div>
+
+              <div class="group relative overflow-hidden p-5 rounded-2xl border-2 border-[#E350A8]/20 bg-gradient-to-br from-[#E350A8]/5 via-white to-white hover:border-[#E350A8] hover:shadow-lg hover:-translate-y-1 transition-all duration-200">
+                <div class="h-1.5 w-full bg-gradient-to-r from-[#E350A8] to-[#4A26AB] absolute top-0 left-0"></div>
+                <div class="flex items-start justify-between mb-3 pt-1">
+                  <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#E350A8] to-[#4A26AB] text-white flex items-center justify-center text-xl shadow-md">📊</span>
+                  <span class="text-2xl font-black text-[#E350A8]/20">03</span>
+                </div>
+                <div class="text-lg sm:text-xl font-extrabold text-[#21244D] mb-2">Đánh giá minh bạch theo Rubric</div>
+                <p class="text-sm sm:text-base text-gray-600 leading-relaxed mb-3">Chấm điểm từng bậc rõ ràng theo tiêu chí, theo dõi tiến độ tăng dần qua biểu đồ mạng nhện.</p>
+                <span class="inline-block px-2.5 py-1 rounded-full bg-[#E350A8]/10 text-[#E350A8] text-xs font-bold">Chấm chuẩn Rubric</span>
+              </div>
+
+              <div class="group relative overflow-hidden p-5 rounded-2xl border-2 border-[#21244D]/15 bg-gradient-to-br from-[#B8E7EA]/30 via-white to-white hover:border-[#21244D] hover:shadow-lg hover:-translate-y-1 transition-all duration-200">
+                <div class="h-1.5 w-full bg-gradient-to-r from-[#21244D] to-[#4A26AB] absolute top-0 left-0"></div>
+                <div class="flex items-start justify-between mb-3 pt-1">
+                  <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#21244D] to-[#4A26AB] text-white flex items-center justify-center text-xl shadow-md">🏆</span>
+                  <span class="text-2xl font-black text-[#21244D]/20">04</span>
+                </div>
+                <div class="text-lg sm:text-xl font-extrabold text-[#21244D] mb-2">Xây dựng Hồ sơ năng lực số</div>
+                <p class="text-sm sm:text-base text-gray-600 leading-relaxed mb-3">Tự động tổng hợp thành tích, điểm số các bậc để làm minh chứng năng lực nghề nghiệp.</p>
+                <span class="inline-block px-2.5 py-1 rounded-full bg-[#21244D]/10 text-[#21244D] text-xs font-bold">Sẵn sàng tuyển dụng</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button onclick="navigate('pricing')" class="text-sm font-extrabold text-[#4A26AB] hover:underline">Xem các gói dịch vụ NextU →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: BÀI ĐẦU VÀO ==================== -->
+      <section id="tab-placement" class="tab-section hidden fade-in space-y-6">
+        <div class="bg-white rounded-3xl overflow-hidden border border-[#B8E7EA] shadow-sm">
+          <!-- Hero Header chuyển sắc -->
+          <div class="bg-gradient-to-r from-[#21244D] via-[#4A26AB] to-[#E350A8] text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-2">
+              <span class="inline-block px-3 py-1 rounded-full bg-white/15 border border-white/25 text-[#B8E7EA] text-xs font-bold">Không tính lượt học • ~8 phút</span>
+              <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">12 câu tìm điểm xuất phát</h2>
+              <p class="text-base text-white/95 max-w-xl leading-relaxed">Hệ thống phân tích kết quả theo ma trận 3 trụ cột (<strong>KS • KM • KN</strong>) để mở khóa Bản đồ 8 bậc đúng năng lực của bạn.</p>
+            </div>
+            <div class="flex items-center gap-3 bg-white/15 backdrop-blur border border-white/25 rounded-2xl p-4 shrink-0">
+              <div class="text-right">
+                <div class="text-xs text-[#B8E7EA] font-bold uppercase">Tiến độ</div>
+                <div class="text-2xl font-black text-white"><span id="pl-answered">0</span>/12</div>
+              </div>
+              <button onclick="resetPlacement()" class="px-3.5 py-2 rounded-xl bg-white text-[#21244D] text-xs font-extrabold hover:bg-[#B8E7EA] transition">Làm lại</button>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-8 space-y-6">
+            <!-- Thanh tóm tắt 3 trụ cột -->
+            <div class="grid grid-cols-3 gap-3">
+              <div class="p-3 rounded-2xl bg-[#4A26AB]/5 border border-[#4A26AB]/15 text-center">
+                <div class="text-xs font-extrabold text-[#4A26AB]">Năng lực số (KS)</div>
+                <div class="text-sm font-black text-[#21244D] mt-0.5">Câu 1 – 4</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-[#9543A7]/5 border border-[#9543A7]/15 text-center">
+                <div class="text-xs font-extrabold text-[#9543A7]">Kỹ năng mềm (KM)</div>
+                <div class="text-sm font-black text-[#21244D] mt-0.5">Câu 5 – 8</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-[#E350A8]/5 border border-[#E350A8]/15 text-center">
+                <div class="text-xs font-extrabold text-[#E350A8]">Kỹ năng nghề (KN)</div>
+                <div class="text-sm font-black text-[#21244D] mt-0.5">Câu 9 – 12</div>
+              </div>
+            </div>
+
+            <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
+              <div id="pl-progress-bar" class="h-full bg-gradient-to-r from-[#4A26AB] via-[#9543A7] to-[#E350A8] transition-all duration-300" style="width:0%"></div>
+            </div>
+
+            <div id="pl-result-box" class="hidden rounded-2xl bg-gradient-to-r from-[#21244D] to-[#4A26AB] text-white p-6 shadow-md"></div>
+            <div id="pl-questions-list" class="grid grid-cols-1 gap-5"></div>
+
+            <div class="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100">
+              <span class="text-xs sm:text-sm text-gray-500">Chọn đủ 12 câu để hệ thống mở khóa Bản đồ 8 bậc chính xác nhất.</span>
+              <button onclick="submitPlacement()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-[#4A26AB] to-[#E350A8] text-white font-extrabold text-base hover:opacity-95 shadow-lg transition">
+                Nộp bài & Mở khóa Bản đồ 8 bậc →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: BẢN ĐỒ 8 BẬC ==================== -->
+      <section id="tab-roadmap" class="tab-section hidden fade-in space-y-6">
+        <div class="bg-white rounded-3xl p-6 border border-[#B8E7EA] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-[#21244D]">🗺️ Bản đồ 8 bậc năng lực</h2>
+            <p class="text-sm text-gray-600">Hoàn thành lần lượt <strong>8/8 bậc</strong> (đạt tối thiểu 2/3 câu trắc nghiệm mỗi bậc) để mở khóa <strong>Đấu trường AI</strong>.</p>
+          </div>
+          <span id="roadmap-progress-pill" class="px-4 py-2 rounded-full bg-[#4A26AB]/10 text-[#4A26AB] text-sm font-extrabold self-start">Đã đạt: 0/8 bậc</span>
+        </div>
+
+        <div id="roadmap-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <!-- Chi tiết bài học bậc -->
+        <div id="lesson-detail-container" class="hidden bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#4A26AB]/30 shadow-md space-y-5 fade-in">
+          <div class="flex items-start justify-between gap-3 pb-4 border-b border-gray-100">
+            <div>
+              <span id="lesson-badge" class="px-3 py-1 rounded-full bg-[#4A26AB] text-white text-xs font-extrabold">Bậc 1</span>
+              <h3 id="lesson-title" class="text-2xl font-extrabold text-[#21244D] mt-2">Explorer I</h3>
+              <p id="lesson-goal" class="text-sm text-gray-600 mt-1"></p>
+            </div>
+            <button onclick="document.getElementById('lesson-detail-container').classList.add('hidden')" class="px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50">Đóng ✕</button>
+          </div>
+
+          <div id="lesson-quiz-list" class="space-y-4"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-100">
+            <span id="lesson-quiz-status" class="text-sm font-bold text-[#4A26AB]"></span>
+            <button onclick="submitLessonQuiz()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#4A26AB] to-[#E350A8] text-white font-extrabold text-sm shadow-md hover:opacity-95 transition">
+              Kiểm tra & Hoàn thành bậc
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: ĐẤU TRƯỜNG AI ==================== -->
+      <section id="tab-arena" class="tab-section hidden fade-in space-y-5">
+        <div class="bg-white rounded-3xl p-5 border border-[#B8E7EA] shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-extrabold text-[#21244D]">🤖 Đấu trường AI nhập vai (T01 – T12)</h2>
+              <p id="arena-lock-note" class="text-sm text-gray-600">Đang mở chế độ <strong>xem thử T01</strong> (tối đa 2 lượt chat). Hoàn thành đủ <strong>8/8 bậc</strong> để mở khóa toàn bộ T02–T12!</p>
+            </div>
+          </div>
+          <!-- Lưới thẻ trực quan T01 đến T12 -->
+          <div id="arena-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-[#B8E7EA] shadow-sm space-y-4">
+            <div class="flex items-start justify-between gap-2 pb-3 border-b border-gray-100">
+              <div>
+                <div class="inline-block px-2.5 py-0.5 rounded-full bg-[#4A26AB]/10 text-[#4A26AB] text-xs font-extrabold uppercase" id="arena-id">T01</div>
+                <h3 id="arena-title" class="text-xl font-extrabold text-[#21244D] mt-1.5 leading-snug">Ngày đầu ở phòng Bảo đảm chất lượng</h3>
+              </div>
+            </div>
+
+            <!-- Vai của AI -->
+            <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-gray-200">
+              <div class="text-[11px] font-extrabold text-gray-500 uppercase tracking-wider mb-1">Vai của AI</div>
+              <div id="arena-role-ai" class="text-sm font-bold text-[#21244D] leading-snug"></div>
+            </div>
+
+            <!-- Vai của bạn -->
+            <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+              <div class="text-[11px] font-extrabold text-emerald-700 uppercase tracking-wider mb-1">Vai của bạn</div>
+              <div id="arena-role-user" class="text-sm font-bold text-[#21244D]"></div>
+            </div>
+
+            <!-- Bối cảnh -->
+            <div class="p-3.5 rounded-2xl bg-[#B8E7EA]/15 border border-[#B8E7EA]/60">
+              <div class="text-[11px] font-extrabold text-[#4A26AB] uppercase tracking-wider mb-1">Bối cảnh</div>
+              <p id="arena-context" class="text-sm text-gray-700 leading-relaxed"></p>
+            </div>
+
+            <!-- Dữ liệu tình huống -->
+            <div>
+              <div class="text-[11px] font-extrabold text-gray-500 uppercase tracking-wider mb-1.5">Dữ liệu tình huống</div>
+              <ul id="arena-data-list" class="space-y-1.5 text-sm text-gray-700 list-disc pl-5 leading-relaxed"></ul>
+            </div>
+
+            <!-- Nhiệm vụ & Sản phẩm -->
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-[#4A26AB]/5 via-[#9543A7]/5 to-white border-2 border-[#4A26AB]/20 space-y-1.5">
+              <div class="text-[11px] font-extrabold text-[#4A26AB] uppercase tracking-wider">Nhiệm vụ & Sản phẩm</div>
+              <div id="arena-task" class="text-sm font-bold text-[#21244D] leading-snug"></div>
+              <div class="text-xs text-[#4A26AB] pt-1"><span class="font-semibold text-gray-600">Sản phẩm:</span> <strong id="arena-product"></strong></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 lg:sticky lg:top-24 bg-white rounded-3xl border border-[#B8E7EA] shadow-lg overflow-hidden flex flex-col">
+            <div class="px-5 py-4 bg-gradient-to-r from-[#21244D] via-[#4A26AB] to-[#9543A7] text-white flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-lg shrink-0">🤖</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-sm sm:text-base truncate">Phòng nhập vai AI • Lượt <span id="arena-turn-num">1</span>/∞</div>
+                  <div class="text-[11px] text-[#B8E7EA] flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Đang trực tuyến • Không giới hạn lượt</div>
+                </div>
+              </div>
+              <button onclick="resetArenaChat()" class="px-3.5 py-1.5 rounded-xl bg-white/15 border border-white/25 text-xs font-extrabold hover:bg-white/25 transition shrink-0">↺ Làm lại</button>
+            </div>
+            <div id="arena-messages" class="p-5 sm:p-6 space-y-4 min-h-[460px] lg:min-h-[540px] max-h-[640px] overflow-y-auto bg-gradient-to-b from-[#F8FAFC] to-white"></div>
+            <div class="px-4 sm:px-5 pt-3 pb-2 border-t border-gray-100 bg-white flex flex-wrap gap-2">
+              <button onclick="quickFillArena('Mình đã rà soát dữ liệu và đề xuất phân loại minh chứng theo tiêu chí.')" class="px-3 py-1.5 rounded-full bg-[#4A26AB]/5 hover:bg-[#4A26AB]/15 text-[#4A26AB] text-xs font-bold border border-[#4A26AB]/15 transition">💡 Gợi ý mở đầu</button>
+              <button onclick="quickFillArena('Dựa trên số liệu gốc, mình xin đề xuất phương án xử lý cụ thể như sau: ')" class="px-3 py-1.5 rounded-full bg-[#B8E7EA]/30 hover:bg-[#B8E7EA]/60 text-[#21244D] text-xs font-bold border border-[#B8E7EA] transition">📊 Nêu dẫn chứng</button>
+            </div>
+            <div class="px-4 sm:px-5 pb-4 pt-1 bg-white flex gap-2.5">
+              <input id="arena-user-input" type="text" placeholder="Nhập câu trả lời của bạn để trao đổi cùng AI..." class="flex-1 rounded-2xl border-2 border-gray-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A26AB] focus:border-[#4A26AB] transition" onkeydown="if(event.key==='Enter') sendArenaMessage()" />
+              <button onclick="sendArenaMessage()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#4A26AB] to-[#E350A8] text-white font-extrabold text-sm shadow-md hover:opacity-95 transition">Gửi</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: KẾT QUẢ ==================== -->
+      <section id="tab-results" class="tab-section hidden fade-in space-y-6">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#B8E7EA] shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-[#21244D] flex items-center gap-2.5">
+                <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#4A26AB] to-[#E350A8] text-white flex items-center justify-center text-lg shadow-sm">📊</span>
+                Kết quả luyện tập
+              </h2>
+              <p id="results-summary" class="text-sm sm:text-base text-gray-600 mt-1">Hoàn thành từng chặng (2 bậc/chặng) để mở khóa và nhận huy hiệu bổ sung vào hồ sơ cá nhân.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <div class="px-4 py-2.5 rounded-2xl bg-[#4A26AB]/10 text-[#4A26AB] font-extrabold text-sm">Bậc đã đạt: <span id="res-levels">0</span>/8</div>
+              <div class="px-4 py-2.5 rounded-2xl bg-[#E350A8]/10 text-[#E350A8] font-extrabold text-sm">Tổng XP: <span id="res-xp">0</span></div>
+              <div class="px-4 py-2.5 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold text-sm">Huy hiệu: <span id="res-badges">0</span>/4</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Danh sách 4 huy hiệu theo 4 chặng -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#B8E7EA] shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-[#21244D] flex items-center gap-2">🏅 Bộ sưu tập Huy hiệu (4 Chặng)</h3>
+              <p class="text-sm text-gray-500 mt-0.5">Mỗi huy hiệu tương ứng với 1 chặng gồm 2 bậc năng lực.</p>
+            </div>
+            <button onclick="navigate('profile')" class="px-4 py-2 rounded-xl bg-[#4A26AB]/10 text-[#4A26AB] text-xs font-extrabold hover:bg-[#4A26AB]/20 transition">Xem trong Hồ sơ năng lực →</button>
+          </div>
+          <div id="results-badges-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- Nhiệm vụ hoàn thiện khi xong các bậc -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#B8E7EA] shadow-sm space-y-4">
+          <div>
+            <h3 class="text-xl font-extrabold text-[#21244D] flex items-center gap-2">✅ Nhiệm vụ hoàn thiện & Bổ sung hồ sơ</h3>
+            <p class="text-sm text-gray-500 mt-0.5">Nhận huy hiệu đã đạt và hoàn thành các tình huống AI để xuất CV chuẩn A4.</p>
+          </div>
+          <div id="results-missions-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: HỒ SƠ NĂNG LỰC ==================== -->
+      <section id="tab-profile" class="tab-section hidden fade-in space-y-6">
+        <!-- Thẻ thông tin cá nhân (Có thể cập nhật ảnh, họ tên, ngành, nghề) -->
+        <div class="relative overflow-hidden bg-gradient-to-r from-[#4A26AB] via-[#9543A7] to-[#E350A8] text-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-[#B8E7EA]/50">
+          <div class="absolute -top-20 -right-16 w-72 h-72 rounded-full bg-[#B8E7EA]/30 blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-20 -left-16 w-72 h-72 rounded-full bg-white/20 blur-3xl pointer-events-none"></div>
+          <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="flex items-center gap-4 sm:gap-5">
+              <div class="relative shrink-0">
+                <img id="profile-avatar-img" src="https://placehold.co/96x96/B8E7EA/21244D?text=NA" onerror="this.src='https://placehold.co/96x96/B8E7EA/21244D?text=NA'" alt="Ảnh đại diện" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-4 border-[#B8E7EA] shadow-lg bg-white" />
+                <label for="avatar-upload" class="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-[#B8E7EA] text-[#21244D] border-2 border-white flex items-center justify-center text-xs cursor-pointer shadow-md hover:scale-110 transition" title="Đổi ảnh đại diện">📷</label>
+                <input id="avatar-upload" type="file" accept="image/*" class="hidden" onchange="handleAvatarChange(event)" />
+              </div>
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#B8E7EA] text-[#21244D] text-[11px] font-extrabold uppercase tracking-wider mb-1.5 shadow-xs">
+                  <span>✨</span> Hồ sơ cá nhân
+                </div>
+                <h2 id="profile-display-name" class="text-2xl sm:text-3xl font-black tracking-tight text-white drop-shadow-sm">Nguyễn Văn A</h2>
+                <p id="profile-display-major" class="text-sm text-white/95 font-medium mt-0.5">Ngành: Quản trị chất lượng giáo dục • Khóa: QH2025-S</p>
+                <p id="profile-display-career" class="text-xs text-[#B8E7EA] font-bold mt-0.5">Định hướng nghề: Chuyên viên Bảo đảm chất lượng</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 self-start md:self-center">
+              <div class="px-4 py-2 rounded-2xl bg-white/95 text-[#21244D] text-center shadow-md border border-[#B8E7EA]">
+                <div class="text-[10px] font-extrabold text-[#4A26AB] uppercase">Bậc đã đạt</div>
+                <div id="profile-stat-levels" class="text-lg font-black">0/8</div>
+              </div>
+              <div class="px-4 py-2 rounded-2xl bg-white/95 text-[#21244D] text-center shadow-md border border-[#B8E7EA]">
+                <div class="text-[10px] font-extrabold text-[#E350A8] uppercase">Tích lũy</div>
+                <div id="profile-stat-xp" class="text-lg font-black">0 XP</div>
+              </div>
+              <button onclick="document.getElementById('profile-edit-form').classList.toggle('hidden')" class="px-4 py-2.5 rounded-2xl bg-white text-[#4A26AB] hover:bg-[#B8E7EA] hover:text-[#21244D] text-sm font-extrabold shadow-md transition">✏️ Cập nhật</button>
+              <button id="btn-download-profile" onclick="downloadProfile()" class="hidden px-5 py-2.5 rounded-2xl bg-[#B8E7EA] text-[#21244D] hover:bg-white text-sm font-extrabold shadow-lg ring-2 ring-white/70 transition">📥 Tải hồ sơ cá nhân</button>
+            </div>
+          </div>
+
+          <!-- Form chỉnh sửa hồ sơ -->
+          <div id="profile-edit-form" class="relative hidden mt-6 pt-5 border-t border-white/20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-[#B8E7EA] mb-1">Họ và tên</label>
+              <input id="edit-name" type="text" value="Nguyễn Văn A" class="w-full rounded-xl px-3.5 py-2.5 text-sm text-[#21244D] font-semibold focus:outline-none focus:ring-2 focus:ring-[#B8E7EA]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#B8E7EA] mb-1">Khóa học</label>
+              <input id="edit-cohort" type="text" value="QH2025-S" placeholder="VD: QH2022-S, QH2025-S..." class="w-full rounded-xl px-3.5 py-2.5 text-sm text-[#21244D] font-semibold focus:outline-none focus:ring-2 focus:ring-[#B8E7EA]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#B8E7EA] mb-1">Ngành học</label>
+              <input id="edit-major" type="text" value="Quản trị chất lượng giáo dục" class="w-full rounded-xl px-3.5 py-2.5 text-sm text-[#21244D] font-semibold focus:outline-none focus:ring-2 focus:ring-[#B8E7EA]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#B8E7EA] mb-1">Định hướng nghề nghiệp</label>
+              <input id="edit-career" type="text" value="Chuyên viên Bảo đảm chất lượng" class="w-full rounded-xl px-3.5 py-2.5 text-sm text-[#21244D] font-semibold focus:outline-none focus:ring-2 focus:ring-[#B8E7EA]" />
+            </div>
+            <div class="sm:col-span-2 lg:col-span-4 flex justify-end gap-2 mt-1">
+              <button onclick="saveProfileInfo()" class="px-5 py-2.5 rounded-xl bg-[#B8E7EA] text-[#21244D] text-sm font-extrabold hover:bg-white transition">Lưu thay đổi</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Trụ cột: Năng lực số, Kỹ năng mềm, Kỹ năng nghề -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#B8E7EA] shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-[#21244D] flex items-center gap-2">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#4A26AB] to-[#E350A8] text-white flex items-center justify-center text-base shadow-sm">⚡</span>
+                Tổng hợp 3 trụ cột năng lực
+              </h3>
+              <p class="text-sm text-gray-500 mt-1">Bao gồm Năng lực số (KS), Kỹ năng mềm (KM) và Kỹ năng nghề (KN).</p>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-full bg-[#4A26AB]/10 text-[#4A26AB] text-xs font-extrabold">Tự động cập nhật</span>
+          </div>
+          <div id="profile-pillars-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Huy hiệu đã nhận trong Hồ sơ cá nhân -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#B8E7EA] shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xl font-extrabold text-[#21244D] flex items-center gap-2">🏅 Huy hiệu đã bổ sung vào hồ sơ</h3>
+              <p class="text-sm text-gray-500 mt-0.5">Các huy hiệu bạn đã nhận từ tab Kết quả luyện tập.</p>
+            </div>
+            <button onclick="navigate('results')" class="text-xs font-extrabold text-[#4A26AB] hover:underline">Đi đến Kết quả để nhận thêm →</button>
+          </div>
+          <div id="profile-badges-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#B8E7EA] shadow-sm space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-2xl font-extrabold text-[#4A26AB]">6 miền năng lực số</h2>
+              <p class="text-sm text-gray-500">theo Thông tư 02/2025/TT-BGDĐT</p>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#B8E7EA]/70 to-[#4A26AB]/10 text-[#21244D] text-xs font-extrabold">Biểu đồ mạng nhện</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div class="md:col-span-5 flex justify-center p-4 rounded-3xl bg-gradient-to-br from-[#F8FAFC] to-[#B8E7EA]/20 border border-[#B8E7EA]/50">
+              <svg id="radar-svg" viewBox="0 0 260 260" class="w-72 h-72 sm:w-80 sm:h-80 drop-shadow-sm"></svg>
+            </div>
+            <div id="domains-list" class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 7: GÓI DỊCH VỤ ==================== -->
+      <section id="tab-pricing" class="tab-section hidden fade-in space-y-6">
+        <div class="bg-gradient-to-br from-[#21244D] via-[#4A26AB] to-[#E350A8] text-white rounded-3xl p-8 text-center shadow-lg space-y-2">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold">💎 Bảng giá NextU</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold">Gói dịch vụ NextU</h2>
+          <p class="text-white/90 text-sm sm:text-base">Chọn gói phù hợp với nhịp luyện tập và mục tiêu phát triển năng lực của bạn.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Cơ bản -->
+          <div class="group relative overflow-hidden bg-white rounded-3xl p-6 border-2 border-[#B8E7EA] hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+            <div class="h-1.5 w-full bg-[#B8E7EA] absolute top-0 left-0"></div>
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-xl font-extrabold text-[#21244D]">Cơ bản</h3>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#B8E7EA]/50 text-[#21244D] text-xs font-extrabold">Miễn phí</span>
+              </div>
+              <div class="text-3xl font-black text-[#21244D] mb-4">0đ</div>
+              <ul class="space-y-2 text-sm text-gray-700 mb-6">
+                <li>✓ Bài đầu vào 12 câu</li>
+                <li>✓ Mở khóa Bậc 1–4</li>
+                <li>✓ 20 lượt luyện tập/ngày</li>
+              </ul>
+            </div>
+            <button onclick="showToast('Bạn đang sử dụng gói Cơ bản miễn phí!', 'info')" class="w-full py-3 rounded-2xl border-2 border-[#4A26AB] text-[#4A26AB] font-extrabold text-sm hover:bg-[#4A26AB]/5 transition">Đang sử dụng</button>
+          </div>
+
+          <!-- Nâng cao (Phổ biến nhất) -->
+          <div class="group relative overflow-hidden bg-white rounded-3xl p-6 border-2 border-[#4A26AB] shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+            <div class="h-1.5 w-full bg-gradient-to-r from-[#4A26AB] to-[#E350A8] absolute top-0 left-0"></div>
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-xl font-extrabold text-[#4A26AB]">Nâng cao</h3>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#E350A8] text-white text-xs font-extrabold">🔥 Phổ biến</span>
+              </div>
+              <div class="text-3xl font-black text-[#4A26AB] mb-4">59.000đ<span class="text-sm font-semibold text-gray-500">/tháng</span></div>
+              <ul class="space-y-2 text-sm text-gray-700 mb-6">
+                <li>✓ Mở khóa Bậc 1–6</li>
+                <li>✓ Nhận xét AI chi tiết theo tiêu chí</li>
+                <li>✓ Theo dõi tiến độ nâng cao</li>
+              </ul>
+            </div>
+            <button onclick="showToast('Demo: Đã chọn gói Nâng cao (59.000đ/tháng)!', 'success')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#4A26AB] to-[#9543A7] text-white font-extrabold text-sm shadow-md hover:opacity-95 transition">Mua gói Nâng cao</button>
+          </div>
+
+          <!-- Chuyên sâu -->
+          <div class="group relative overflow-hidden bg-white rounded-3xl p-6 border-2 border-[#9543A7]/40 hover:border-[#9543A7] hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+            <div class="h-1.5 w-full bg-gradient-to-r from-[#21244D] to-[#9543A7] absolute top-0 left-0"></div>
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-xl font-extrabold text-[#21244D]">Chuyên sâu</h3>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#21244D]/10 text-[#21244D] text-xs font-extrabold">Trọn gói</span>
+              </div>
+              <div class="text-3xl font-black text-[#21244D] mb-4">129.000đ<span class="text-sm font-semibold text-gray-500">/tháng</span></div>
+              <ul class="space-y-2 text-sm text-gray-700 mb-6">
+                <li>✓ Mở khóa đủ 8 bậc & 12 tình huống</li>
+                <li>✓ Lộ trình cá nhân hóa</li>
+                <li>✓ Xuất hồ sơ năng lực PDF</li>
+              </ul>
+            </div>
+            <button onclick="showToast('Demo: Đã chọn gói Chuyên sâu (129.000đ/tháng)!', 'success')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#9543A7] to-[#E350A8] text-white font-extrabold text-sm shadow-md hover:opacity-95 transition">Mua gói Chuyên sâu</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== TRỢ LÝ NEXI NỔI (KÉO THẢ + CHAT) ==================== -->
+  <div id="nexi-floater" class="fixed top-24 right-4 z-[60] flex flex-col items-end gap-2 select-none max-w-[calc(100vw-2rem)]">
+    <!-- Khung hướng dẫn & Chat -->
+    <div id="nexi-bubble" class="w-80 max-w-full bg-white rounded-3xl border-2 border-[#4A26AB] shadow-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between cursor-move" id="nexi-drag-handle">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#E350A8]"></span>
+          <span class="font-extrabold text-sm text-[#21244D]">Nexi hướng dẫn</span>
+        </div>
+        <button onclick="toggleNexiBubble()" class="text-gray-400 hover:text-[#21244D] font-bold text-sm px-1">✕</button>
+      </div>
+      <div id="nexi-guide-text" class="text-sm text-gray-700 leading-relaxed bg-[#F6F9FB] rounded-2xl p-3 border border-gray-100">
+        Ở Trang chủ, bấm <strong>"Làm bài đầu vào"</strong> để bắt đầu mở khóa Bản đồ 8 bậc nhé!
+      </div>
+      <div class="flex gap-2">
+        <input id="nexi-chat-input" type="text" placeholder="Hỏi Nexi cách dùng web..." class="flex-1 rounded-xl border border-[#B8E7EA] px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#4A26AB]" onkeydown="if(event.key==='Enter') askNexi()" />
+        <button onclick="askNexi()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#4A26AB] to-[#E350A8] text-white text-xs font-extrabold">Hỏi</button>
+      </div>
+    </div>
+
+    <!-- Nút icon Nexi nổi -->
+    <button id="nexi-avatar-btn" onclick="toggleNexiBubble()" class="w-16 h-16 rounded-full bg-white border-4 border-[#E350A8] shadow-xl flex items-center justify-center hover:scale-105 transition overflow-hidden" title="Nhấn để mở/ẩn hoặc kéo để di chuyển">
+      <svg viewBox="0 0 120 120" class="w-14 h-14 drop-shadow-sm">
+        <polygon points="60,10 88,20 60,30 32,20" fill="#21244D"/>
+        <rect x="46" y="22" width="28" height="7" rx="2" fill="#4A26AB"/>
+        <line x1="88" y1="20" x2="92" y2="34" stroke="#E350A8" stroke-width="2.5"/>
+        <circle cx="92" cy="35" r="3" fill="#E350A8"/>
+        <ellipse cx="60" cy="70" rx="34" ry="38" fill="#21244D"/>
+        <ellipse cx="60" cy="76" rx="23" ry="27" fill="#FFFFFF"/>
+        <ellipse cx="24" cy="70" rx="9" ry="20" transform="rotate(18 24 70)" fill="#4A26AB"/>
+        <ellipse cx="96" cy="70" rx="9" ry="20" transform="rotate(-18 96 70)" fill="#4A26AB"/>
+        <path d="M34 55 Q60 66 86 55 L84 63 Q60 74 36 63 Z" fill="#B8E7EA"/>
+        <rect x="70" y="60" width="9" height="18" rx="4" fill="#E350A8" transform="rotate(-8 70 60)"/>
+        <circle cx="48" cy="46" r="4.5" fill="#111827"/>
+        <circle cx="72" cy="46" r="4.5" fill="#111827"/>
+        <circle cx="49.5" cy="44.5" r="1.5" fill="#FFFFFF"/>
+        <circle cx="73.5" cy="44.5" r="1.5" fill="#FFFFFF"/>
+        <circle cx="40" cy="52" r="4" fill="#E350A8" opacity="0.6"/>
+        <circle cx="80" cy="52" r="4" fill="#E350A8" opacity="0.6"/>
+        <polygon points="54,50 66,50 60,58" fill="#F59E0B"/>
+        <ellipse cx="47" cy="108" rx="9" ry="4.5" fill="#F59E0B"/>
+        <ellipse cx="73" cy="108" rx="9" ry="4.5" fill="#F59E0B"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-gray-100 py-5 px-4 text-center text-xs text-gray-500 mt-10">
+    <strong class="text-[#21244D]">NextU</strong> – Nâng cấp kỹ năng, Mở khóa sự nghiệp
+  </footer>
+
+  <!-- ==================== SCRIPT LOGIC ==================== -->
+  <script>
+    const PL_QUESTIONS = [
+      { id: 'P01', p: 'KS', q: 'Cần tìm quy định hiện hành về kiểm định CTĐT, cách nào đúng nhất?', opts: ['Hỏi AI rồi chép số hiệu', 'Mở trang văn bản pháp luật kiểm tra ngày và hiệu lực', 'Dùng lại tiểu luận cũ'], ans: 1 },
+      { id: 'P02', p: 'KS', q: 'Hiện tượng “ảo giác” (hallucination) của AI là gì?', opts: ['AI trả lời chậm', 'AI đưa thông tin nghe hợp lý nhưng sai hoặc không có thật', 'AI từ chối trả lời'], ans: 1 },
+      { id: 'P03', p: 'KS', q: 'Phiếu gửi 400 SV, 12 người trả lời và 11 hài lòng. Nhận định đúng?', opts: ['Khoa làm rất tốt', 'Chưa thể kết luận vì tỷ lệ phản hồi quá thấp (3%)', '92% SV toàn khoa hài lòng'], ans: 1 },
+      { id: 'P04', p: 'KS', q: 'Muốn nhờ AI tóm tắt biên bản có họ tên và SĐT, cần làm gì?', opts: ['Dán nguyên văn rồi xóa lịch sử', 'Xóa thông tin cá nhân trước khi đưa vào AI', 'Chỉ xóa SĐT'], ans: 1 },
+      { id: 'P05', p: 'KM', q: 'Sếp nhắn gấp nhưng bạn chưa rõ phạm vi tiêu chuẩn. Làm gì trước?', opts: ['Hỏi lại ngắn gọn phạm vi và hạn chót', 'Đợi đến chiều mới hỏi', 'Làm đại theo ý mình'], ans: 0 },
+      { id: 'P06', p: 'KM', q: 'Nhận góp ý “Phân tích còn chung chung”. Phản ứng nào tốt nhất?', opts: ['Đổ lỗi đề khó', 'Xem chỗ thiếu số liệu và xin ví dụ cụ thể', 'Viết dài thêm'], ans: 1 },
+      { id: 'P07', p: 'KM', q: 'Sinh viên bực vì báo hỏng máy chiếu 2 lần chưa sửa. Nói gì đầu tiên?', opts: ['“Không phải việc của mình.”', '“Bạn báo 2 lần vẫn hỏng, bực là phải. Cho mình số phòng xử lý ngay.”', '“Chờ thêm nhé.”'], ans: 1 },
+      { id: 'P08', p: 'KM', q: 'Phiếu tăng từ 15 lên 45 câu khiến tỷ lệ trả lời giảm. Bước tiếp theo?', opts: ['Bỏ khảo sát', 'Xem người trả lời dừng ở câu nào để kiểm chứng', 'Gửi lại nhiều lần'], ans: 1 },
+      { id: 'P09', p: 'KN', q: 'Trong kiểm định chất lượng, “minh chứng” dùng để làm gì?', opts: ['Xác nhận hoạt động đã diễn ra làm căn cứ đánh giá', 'Quảng bá thành tích', 'Thay thế báo cáo'], ans: 0 },
+      { id: 'P10', p: 'KN', q: '“Chuẩn đầu ra” của chương trình đào tạo mô tả điều gì?', opts: ['Điểm chuẩn đầu vào', 'Yêu cầu năng lực người học đạt được khi tốt nghiệp', 'Số tín chỉ'], ans: 1 },
+      { id: 'P11', p: 'KN', q: 'Câu “Giảng viên có nhiệt tình và giỏi chuyên môn không?” mắc lỗi gì?', opts: ['Câu quá ngắn', 'Hỏi hai ý trong một câu', 'Không có lỗi'], ans: 1 },
+      { id: 'P12', p: 'KN', q: 'Để chứng minh đã khảo sát và cải tiến, chỉ nộp “Kế hoạch”. Cần thêm gì?', opts: ['Thư cảm ơn', 'Kết quả khảo sát và tài liệu điều chỉnh theo góp ý', 'Thêm kế hoạch cũ'], ans: 1 }
+    ];
+
+    const LEVELS = [
+      { id: 1, name: 'Explorer I', desc: 'Hiểu thuật ngữ kiểm định cơ bản và cách lưu tệp chuẩn.' },
+      { id: 2, name: 'Explorer II', desc: 'Tra cứu văn bản hiệu lực và nhận diện ảo giác AI.' },
+      { id: 3, name: 'Practitioner I', desc: 'Phát hiện lỗi phiếu khảo sát và phản hồi lịch sự.' },
+      { id: 4, name: 'Practitioner II', desc: 'Đọc đúng dữ liệu, bảo vệ thông tin cá nhân.' },
+      { id: 5, name: 'Problem Solver I', desc: 'Xử lý sự cố nhiều ràng buộc và kiểm tra AI.' },
+      { id: 6, name: 'Problem Solver II', desc: 'So sánh phương án trong giới hạn ngân sách.' },
+      { id: 7, name: 'Career-Ready I', desc: 'Lập kế hoạch cải tiến chất lượng hoàn chỉnh.' },
+      { id: 8, name: 'Career-Ready II', desc: 'Bảo vệ đề án và đảm bảo tính bền vững.' }
+    ];
+
+    const SCENARIOS = [
+      {
+        id: 'T01', icon: '👩', title: 'Ngày đầu ở phòng Bảo đảm chất lượng',
+        role: 'Chị Linh, chuyên viên phòng Bảo đảm chất lượng: thân thiện, bận rộn, nhắn tin ngắn',
+        userRole: 'Thực tập sinh, ngày làm việc đầu tiên',
+        ctx: 'Trường Đại học Sông Xanh đang tự đánh giá một chương trình đào tạo. Chị Linh nhờ bạn sắp xếp minh chứng cho tiêu chí về mức độ hài lòng của các bên liên quan (tiêu chí 8.5).',
+        data: [
+          'scan001.pdf: Báo cáo kết quả khảo sát hài lòng của sinh viên năm học 2025–2026, có số hiệu, ngày 15/6/2026 và chữ ký',
+          'moi nhat (2).xlsx: Dữ liệu trả lời khảo sát, còn cột họ tên và số điện thoại sinh viên',
+          'anh.jpg: Ảnh chụp một cuộc họp, không ghi ngày và nội dung',
+          'KH_khao_sat.docx: Bản nháp kế hoạch khảo sát, chưa có chữ ký'
+        ],
+        task: 'Chọn minh chứng chính, đặt lại tên tệp và báo kết quả cho chị Linh.',
+        product: 'Bảng danh mục minh chứng thu nhỏ (4 dòng)',
+        first: 'Chào em! Theo em, "minh chứng" là gì và vì sao mình cần nó?'
+      },
+      {
+        id: 'T02', icon: '👩', title: 'Phiếu khảo sát có vấn đề',
+        role: 'Cô Hạnh, Trưởng bộ môn: kỹ tính, luôn yêu cầu dẫn chứng cụ thể',
+        userRole: 'Trợ lý khảo sát của bộ môn',
+        ctx: 'Bộ môn chuẩn bị gửi phiếu khảo sát ẩn danh về chất lượng học phần cho 180 sinh viên. Cô Hạnh nhờ bạn rà soát trước khi phát hành chính thức.',
+        data: [
+          'Câu 1: “Thầy cô giảng bài có nhiệt tình và đúng giờ không?”',
+          'Câu 2: “Nhập mã số sinh viên và số điện thoại để đảm bảo trung thực.”',
+          'Câu 3: Thang đo 4 mức nhưng thiếu lựa chọn “Không áp dụng / Chưa trải nghiệm”.',
+          'Tổng độ dài: 42 câu hỏi bắt buộc, không ghi thời gian hoàn thành dự kiến.'
+        ],
+        task: 'Chỉ ra ít nhất 3 lỗi trong phiếu khảo sát và đề xuất cách sửa ngắn gọn.',
+        product: 'Bảng đối chiếu Lỗi – Cách sửa (tối thiểu 3 dòng)',
+        first: 'Em xem giúp cô phiếu khảo sát này có lỗi nào cần sửa không?'
+      },
+      {
+        id: 'T03', icon: '👨', title: 'Văn bản hết hiệu lực',
+        role: 'Anh Minh, Trưởng phòng BĐCL: cẩn trọng về căn cứ pháp lý',
+        userRole: 'Chuyên viên tập sự phụ trách rà soát văn bản',
+        ctx: 'Trong bản dự thảo báo cáo tự đánh giá, một thành viên trích dẫn quy định cũ về kiểm định chất lượng CTĐT. Anh Minh yêu cầu bạn xác minh lại.',
+        data: [
+          'ban_nhap_baocao.docx: Trích dẫn Thông tư 04/2016/TT-BGDĐT (chưa rõ còn hiệu lực hay không).',
+          'thong_bao_moi.pdf: Văn bản hướng dẫn mới cập nhật năm 2025.',
+          'Ghi chú của nhóm: “Cứ lấy lại số hiệu từ báo cáo khóa trước cho nhanh.”'
+        ],
+        task: 'Nêu quy trình kiểm tra hiệu lực văn bản và cách cập nhật trích dẫn chuẩn.',
+        product: 'Phiếu xác minh nguồn trích dẫn văn bản',
+        first: 'Em kiểm tra giúp anh số hiệu văn bản này còn hiệu lực không nhé?'
+      },
+      {
+        id: 'T04', icon: '👩', title: 'AI bịa số liệu báo cáo',
+        role: 'Chị Lan, Biên tập viên báo cáo: bận rộn, tin vào bản nháp mượt của AI',
+        userRole: 'Thành viên tổ tổng hợp dữ liệu kiểm định',
+        ctx: 'Chị Lan dùng AI tóm tắt nhanh tình hình hài lòng sinh viên để kịp họp giao ban. Bản nháp AI viết rất trôi chảy nhưng có dấu hiệu “ảo giác” số liệu.',
+        data: [
+          'Doan_AI.docx: Ghi “94% sinh viên hài lòng về phòng thí nghiệm, trích Báo cáo 2025.”',
+          'So_lieu_goc.xlsx: Thực tế chỉ có 68% hài lòng; năm 2025 không phát sinh báo cáo riêng.',
+          'Muc_de_xuat.docx: AI tự thêm tên 2 giải thưởng không có trong dữ liệu nguồn.'
+        ],
+        task: 'Khoanh vùng các chi tiết AI bịa và đề xuất bước kiểm chứng trước khi gửi lãnh đạo.',
+        product: 'Bản rà soát lỗi “ảo giác AI” và số liệu đúng',
+        first: 'Bản nháp AI viết nghe rất mượt, em thấy dùng luôn được chưa?'
+      },
+      {
+        id: 'T05', icon: '👨', title: 'Sinh viên khiếu nại gấp',
+        role: 'Bạn Nam, Sinh viên năm 3: đang rất bức xúc vì ảnh hưởng giờ học',
+        userRole: 'Nhân viên trực kênh hỗ trợ sinh viên',
+        ctx: 'Trong tuần học cao điểm, máy chiếu phòng B204 hỏng 2 lần liên tiếp nhưng chưa được xử lý. Bạn Nam nhắn tin gay gắt vào fanpage hỗ trợ.',
+        data: [
+          'Tin nhắn lúc 08:15: “Mình báo hỏng máy chiếu 2 lần rồi, lớp không học được!”',
+          'Lịch sử ticket: Lần 1 chưa ghi nhận người phụ trách; lần 2 đang chờ vật tư.',
+          'Quy định phản hồi: Phải trả lời ban đầu trong vòng 30 phút.'
+        ],
+        task: 'Phản hồi đồng cảm, giữ bình tĩnh và đưa ra bước xử lý cụ thể kèm thời hạn.',
+        product: 'Mẫu tin nhắn phản hồi và phiếu chuyển xử lý kỹ thuật',
+        first: 'Mình báo hỏng máy chiếu 2 lần rồi mà không ai xử lý cả!'
+      },
+      {
+        id: 'T06', icon: '👩', title: 'Dữ liệu mẫu quá nhỏ',
+        role: 'Cô Thu, Giảng viên phụ trách truyền thông: muốn đưa tin tích cực ngay',
+        userRole: 'Sinh viên hỗ trợ phân tích khảo sát',
+        ctx: 'Khoa gửi phiếu khảo sát tới 400 sinh viên nhưng mới thu về 12 phiếu, trong đó 11 phiếu đánh giá hài lòng (92%). Cô Thu muốn đăng bài ngay lên trang chủ.',
+        data: [
+          'Tổng thể khảo sát: 400 sinh viên.',
+          'Số phiếu thu về: 12 phiếu (tỷ lệ phản hồi 3%).',
+          'Kết quả tạm thời: 11/12 phiếu hài lòng (91.7%).'
+        ],
+        task: 'Giải thích vì sao chưa thể kết luận và đề xuất cách tăng tỷ lệ phản hồi.',
+        product: 'Ghi chú khuyến nghị phân tích dữ liệu (ngắn gọn)',
+        first: 'Tới 92% hài lòng rồi, mình đưa số này lên trang chủ khoa nhé?'
+      },
+      {
+        id: 'T07', icon: '👨', title: 'Lộ thông tin cá nhân',
+        role: 'Bạn Huy, Thực tập sinh: hoảng hốt vì lỡ thao tác sai',
+        userRole: 'Nhóm trưởng phụ trách an toàn dữ liệu',
+        ctx: 'Bạn Huy vừa dán nguyên file Excel danh sách điểm thi kèm họ tên, MSSV và số điện thoại của 150 sinh viên lên công cụ AI công cộng để nhờ tóm tắt.',
+        data: [
+          'Diem_HK1.xlsx: Gồm cột Họ tên, MSSV, SĐT, Điểm quá trình.',
+          'Công cụ đã dùng: Chatbot AI công cộng chưa tắt chế độ lưu lịch sử.',
+          'Quy định bảo mật: Tuyệt đối không đưa dữ liệu định danh cá nhân ra ngoài.'
+        ],
+        task: 'Hướng dẫn các bước xử lý sự cố ngay lập tức và cách ẩn danh dữ liệu đúng.',
+        product: 'Checklist xử lý sự cố lộ dữ liệu (4 bước)',
+        first: 'Em lỡ dán cả file điểm và SĐT sinh viên lên chatbot để tóm tắt rồi!'
+      },
+      {
+        id: 'T08', icon: '👨', title: 'Đoàn đánh giá đến sớm',
+        role: 'Trưởng đoàn kiểm định (giả định): nghiêm túc, tập trung vào tiến độ',
+        userRole: 'Điều phối viên tổ minh chứng',
+        ctx: 'Lịch khảo sát chính thức của đoàn đánh giá ngoài bất ngờ đẩy sớm hơn 3 ngày. Hiện vẫn còn 5 mục minh chứng chưa hoàn thiện chữ ký hoặc thiếu bản scan.',
+        data: [
+          'Nhóm A (ưu tiên cao): 2 biên bản họp hội đồng chưa ký.',
+          'Nhóm B (ưu tiên trung): 2 bảng tổng hợp khảo sát chưa chuyển PDF.',
+          'Nhóm C (bổ sung sau): 1 bộ ảnh hoạt động ngoại khóa.'
+        ],
+        task: 'Sắp xếp thứ tự ưu tiên, phân công lại người phụ trách và báo cáo tiến độ.',
+        product: 'Kế hoạch hoàn thiện minh chứng khẩn (48 giờ)',
+        first: 'Lịch đổi sớm hơn 3 ngày, em định xử lý các mục còn thiếu thế nào?'
+      },
+      {
+        id: 'T09', icon: '👥', title: 'Ngân sách hạn hẹp',
+        role: 'Ban giám hiệu (giả định): quan tâm chi phí – hiệu quả và tính khả thi',
+        userRole: 'Chuyên viên đề xuất phương án số hóa',
+        ctx: 'Nhà trường muốn số hóa quy trình khảo sát sinh viên nhưng ngân sách năm nay rất hạn chế. Bạn cần so sánh 2 phương án để Ban giám hiệu quyết định.',
+        data: [
+          'Phương án 1: Mua phần mềm chuyên dụng (chi phí cao, triển khai 2 tháng).',
+          'Phương án 2: Tận dụng biểu mẫu miễn phí + Dashboard nội bộ (chi phí thấp, tự cấu hình).',
+          'Ràng buộc: Phải chạy kịp trước đợt khảo sát cuối kỳ sau 3 tuần.'
+        ],
+        task: 'So sánh ưu/nhược điểm 2 phương án và đưa ra đề xuất có cơ sở.',
+        product: 'Bảng so sánh 2 phương án & khuyến nghị chọn',
+        first: 'Với ngân sách này, em đề xuất phương án nào và đánh đổi điều gì?'
+      },
+      {
+        id: 'T10', icon: '👥', title: 'Bản quyền bộ Rubric',
+        role: 'Nhóm chuyên môn: muốn chia sẻ nhanh tài liệu nhưng chưa rõ bản quyền',
+        userRole: 'Thành viên phụ trách học liệu mở',
+        ctx: 'Nhóm tải về một bộ Rubric đánh giá chuẩn đầu ra có giấy phép CC BY-NC-SA 4.0 và định chỉnh sửa lại để bán khóa tập huấn cho đơn vị bên ngoài.',
+        data: [
+          'Giấy phép gốc: CC BY-NC-SA 4.0 (Ghi công – Phi thương mại – Chia sẻ tương tự).',
+          'Ý định của nhóm: Chỉnh sửa nội dung và thu phí thương mại.'
+        ],
+        task: 'Giải thích ý nghĩa giấy phép CC BY-NC-SA 4.0 và đề xuất phương án hợp pháp.',
+        product: 'Ghi chú tuân thủ bản quyền & cách ghi công đúng',
+        first: 'Mình chỉnh sửa Rubric này rồi bán lại cho đơn vị khác được không?'
+      },
+      {
+        id: 'T11', icon: '👥', title: 'Số hóa quy trình góp ý',
+        role: 'Phòng Đào tạo: muốn chuyển nhanh giấy sang PDF mà chưa tối ưu bước',
+        userRole: 'Chuyên viên cải tiến quy trình',
+        ctx: 'Phòng Đào tạo dự định số hóa toàn bộ quy trình tiếp nhận góp ý của sinh viên bằng cách scan phiếu giấy sang PDF và gửi email thủ công qua 4 phòng ban.',
+        data: [
+          'Quy trình cũ: 6 bước, trung bình mất 7 ngày để phản hồi.',
+          'Điểm nghẽn: Chờ chuyển tay và nhập liệu lại 2 lần.',
+          'Mục tiêu: Giảm thời gian phản hồi xuống dưới 48 giờ.'
+        ],
+        task: 'Đề xuất cắt bỏ bước thừa trước khi chọn công cụ số hóa phù hợp.',
+        product: 'Sơ đồ quy trình số hóa tinh gọn (3–4 bước)',
+        first: 'Phòng muốn chuyển ngay toàn bộ biểu mẫu giấy sang PDF, em thấy sao?'
+      },
+      {
+        id: 'T12', icon: '👥', title: 'Bảo vệ đề án cải tiến',
+        role: 'Hội đồng chất lượng: đặt câu hỏi phản biện về tính bền vững',
+        userRole: 'Trưởng nhóm đề án cải tiến chất lượng',
+        ctx: 'Nhóm của bạn trình bày đề án cải tiến hoạt động khảo sát và theo dõi minh chứng. Hội đồng lo ngại đề án sẽ dừng hoạt động khi nhóm thực tập rời đi.',
+        data: [
+          'Sản phẩm bàn giao: Sổ tay hướng dẫn, mẫu bảng biểu, video đào tạo 5 phút.',
+          'Rủi ro lớn nhất: Nhân sự mới không nắm quy trình định kỳ.'
+        ],
+        task: 'Trả lời phản biện thuyết phục về cơ chế bàn giao, duy trì và đo lường hiệu quả.',
+        product: 'Bản tóm tắt kế hoạch duy trì & bàn giao đề án',
+        first: 'Làm sao đảm bảo đề án này vẫn chạy tốt sau khi nhóm em rời đi?'
+      }
+    ];
+
+    const NEXI_QUOTES = [
+      'Chào bạn, mình là Nexi! Hoàn thành bài đầu vào để mở khóa Bản đồ 8 bậc nhé.',
+      'Mỗi bậc hoàn thành sẽ làm biểu đồ mạng nhện của bạn lớn lên từng ngày!',
+      'Bấm sai chỗ nào hay chưa hiểu cách dùng, cứ nhắn ở ô Chat của mình nhé!',
+      'Đạt đủ 8/8 bậc để mở khóa toàn bộ tình huống Đấu trường AI!'
+    ];
+
+    const BADGES = [
+      {
+        id: 'B1', name: 'Nhà thám hiểm tri thức', symbol: 'La bàn', stage: 'Chặng 1', levels: [1, 2],
+        desc: 'Hoàn thành Bậc 1 – 2 trên Bản đồ năng lực.',
+        grad: 'from-amber-400 via-orange-500 to-rose-500',
+        svg: `<svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" fill-opacity="0.3"/></svg>`
+      },
+      {
+        id: 'B2', name: 'Người vận hành linh hoạt', symbol: 'Cờ lê', stage: 'Chặng 2', levels: [3, 4],
+        desc: 'Hoàn thành Bậc 3 – 4 trên Bản đồ năng lực.',
+        grad: 'from-cyan-400 via-blue-500 to-indigo-600',
+        svg: `<svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="currentColor" fill-opacity="0.2"/></svg>`
+      },
+      {
+        id: 'B3', name: 'Bậc thầy tháo gỡ', symbol: 'Mảnh ghép', stage: 'Chặng 3', levels: [5, 6],
+        desc: 'Hoàn thành Bậc 5 – 6 trên Bản đồ năng lực.',
+        grad: 'from-emerald-400 via-teal-500 to-cyan-600',
+        svg: `<svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z" fill="currentColor" fill-opacity="0.2"/></svg>`
+      },
+      {
+        id: 'B4', name: 'Nhà kiến tạo tương lai', symbol: 'Sách và kính', stage: 'Chặng 4', levels: [7, 8],
+        desc: 'Hoàn thành Bậc 7 – 8 trên Bản đồ năng lực.',
+        grad: 'from-[#4A26AB] via-[#9543A7] to-[#E350A8]',
+        svg: `<svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" fill="currentColor" fill-opacity="0.18"/><circle cx="9.5" cy="10" r="2"/><circle cx="15.5" cy="10" r="2"/><path d="M11.5 10h2"/></svg>`
+      }
+    ];
+
+    let plDone = false;
+    let plAnswers = {};
+    let completedLevels = new Set();
+    let completedScenarios = new Set();
+    let claimedBadges = new Set();
+    let activeLevelId = null;
+    let lessonAnswers = {};
+    let xp = 0;
+    let arenaTurn = 0;
+    let activeSc = SCENARIOS[0];
+    let quoteIdx = 0;
+
+    function toggleDemoComplete(isDone) {
+      const label = document.getElementById('demo-complete-label');
+      if (isDone) {
+        plDone = true;
+        completedLevels = new Set([1, 2, 3, 4, 5, 6, 7, 8]);
+        completedScenarios = new Set(SCENARIOS.map(s => s.id));
+        claimedBadges = new Set(BADGES.map(b => b.id));
+        xp = Math.max(xp, 1340);
+        if (label) {
+          label.textContent = 'Demo: Đã xong 8/8 & 12/12';
+          label.className = 'text-xs font-extrabold text-emerald-300';
+        }
+        showToast('🎉 Đã bật chế độ hoàn thiện 8/8 bậc & 12/12 tình huống!', 'success');
+      } else {
+        plDone = false;
+        completedLevels = new Set();
+        completedScenarios = new Set();
+        claimedBadges = new Set();
+        xp = 0;
+        if (label) {
+          label.textContent = 'Demo: Chưa xong';
+          label.className = 'text-xs font-extrabold text-[#B8E7EA]';
+        }
+        showToast('Đã chuyển về trạng thái chưa hoàn thiện.', 'info');
+      }
+      document.getElementById('header-xp').textContent = xp;
+      document.getElementById('res-xp').textContent = xp;
+      const resLevels = document.getElementById('res-levels');
+      if (resLevels) resLevels.textContent = completedLevels.size;
+      renderRoadmap();
+      populateScenarios();
+      renderLeaderboard();
+      renderResults();
+      renderProfile();
+    }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const colors = { info: 'bg-[#4A26AB] text-white', success: 'bg-emerald-600 text-white', warning: 'bg-amber-600 text-white' };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-sm font-semibold fade-in ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function addXP(val) {
+      xp += val;
+      document.getElementById('header-xp').textContent = xp;
+      document.getElementById('res-xp').textContent = xp;
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const el = document.getElementById('home-leaderboard');
+      if (!el) return;
+      const myName = document.getElementById('profile-display-name')?.textContent || 'Nguyễn Văn A';
+      const myCohort = document.getElementById('edit-cohort')?.value.trim() || 'QH2025-S';
+      const allUsers = [
+        { name: 'Vũ Thị Thu Hà', major: 'QTCL GD • QH2025-S', xp: 980 },
+        { name: 'Trần Trung Kiên', major: 'QTCL GD • QH2025-S', xp: 840 },
+        { name: 'Nguyễn Phương Vi', major: 'QTCL GD • QH2022-S', xp: 760 },
+        { name: 'Lê Phương Anh', major: 'QTCL GD • QH2025-S', xp: 620 },
+        { name: 'Nguyễn Ngọc Phương Nhi', major: 'QTCL GD • QH2025-S', xp: 540 },
+        { name: `${myName} (Bạn)`, major: `QTCL GD • ${myCohort}`, xp: xp, isMe: true }
+      ].sort((a, b) => b.xp - a.xp);
+
+      const top5 = allUsers.slice(0, 5);
+      const meInTop5 = top5.some(u => u.isMe);
+      const badges = ['🥇', '🥈', '🥉', '4', '5'];
+
+      el.innerHTML = top5.map((u, idx) => `
+        <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border transition hover:shadow-sm ${u.isMe ? 'border-2 border-[#4A26AB]/40 bg-gradient-to-r from-[#4A26AB]/10 via-[#E350A8]/10 to-white shadow-sm' : idx === 0 ? 'bg-gradient-to-r from-[#4A26AB]/10 via-[#E350A8]/10 to-white border-[#4A26AB]/30' : 'bg-[#F8FAFC] border-gray-100'}">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${idx < 3 ? 'bg-white shadow-xs text-lg' : u.isMe ? 'bg-[#4A26AB] text-white' : 'bg-gray-200 text-[#21244D]'}">${badges[idx]}</span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-sm ${u.isMe ? 'text-[#4A26AB]' : 'text-[#21244D]'} truncate">${u.name}</div>
+              <div class="text-xs text-gray-500">${u.isMe && idx === 0 ? 'Xuất sắc! Bạn đang dẫn đầu bảng xếp hạng!' : u.major}</div>
+            </div>
+          </div>
+          <div class="px-3 py-1 rounded-full ${u.isMe ? 'bg-gradient-to-r from-[#4A26AB] to-[#E350A8] text-white' : 'bg-[#B8E7EA]/50 text-[#21244D]'} text-xs font-extrabold shrink-0">⚡ ${u.xp} XP</div>
+        </div>
+      `).join('') + (meInTop5 ? '' : `
+        <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border-2 border-[#4A26AB]/25 bg-[#4A26AB]/5">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl flex items-center justify-center font-black text-xs bg-[#4A26AB] text-white shrink-0">Bạn</span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-sm text-[#4A26AB] truncate">${myName} (Bạn)</div>
+              <div class="text-xs text-gray-600">Tiếp tục luyện tập để vào Top 5 nhé!</div>
+            </div>
+          </div>
+          <div class="px-3 py-1 rounded-full bg-gradient-to-r from-[#4A26AB] to-[#E350A8] text-white text-xs font-extrabold shrink-0">⚡ ${xp} XP</div>
+        </div>
+      `);
+    }
+
+    function saveProfileInfo() {
+      const name = document.getElementById('edit-name').value.trim() || 'Nguyễn Văn A';
+      const cohort = document.getElementById('edit-cohort').value.trim() || 'QH2025-S';
+      const major = document.getElementById('edit-major').value.trim() || 'Quản trị chất lượng giáo dục';
+      const career = document.getElementById('edit-career').value.trim() || 'Chuyên viên Bảo đảm chất lượng';
+      document.getElementById('profile-display-name').textContent = name;
+      const headerName = document.getElementById('header-user-name');
+      const topbarName = document.getElementById('topbar-user-name');
+      if (headerName) headerName.textContent = name;
+      if (topbarName) topbarName.textContent = name;
+      document.getElementById('profile-display-major').textContent = `Ngành: ${major} • Khóa: ${cohort}`;
+      document.getElementById('profile-display-career').textContent = `Định hướng nghề: ${career}`;
+      document.getElementById('profile-edit-form').classList.add('hidden');
+      renderLeaderboard();
+      showToast('Đã cập nhật hồ sơ cá nhân!', 'success');
+    }
+
+    function handleAvatarChange(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('profile-avatar-img').src = e.target.result;
+        showToast('Đã cập nhật ảnh đại diện!', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    setInterval(() => {
+      quoteIdx = (quoteIdx + 1) % NEXI_QUOTES.length;
+      const el = document.getElementById('nexi-home-quote');
+      if (el) el.textContent = `"${NEXI_QUOTES[quoteIdx]}"`;
+    }, 4500);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPlacement();
+      renderRoadmap();
+      populateScenarios();
+      renderScenarioDetails(SCENARIOS[0]);
+      renderLeaderboard();
+      renderResults();
+      renderProfile();
+      initNexiDrag();
+      navigate('home');
+    });
+
+    // ==================== NAVIGATION ====================
+    const NEXI_GUIDES = {
+      home: 'Ở Trang chủ, bấm <strong>"Làm bài đầu vào"</strong> để bắt đầu mở khóa Bản đồ 8 bậc nhé!',
+      placement: 'Chọn đáp án A/B/C cho đủ 12 câu. Câu đã chọn sẽ <strong>đổi màu nổi bật</strong> kèm nhãn ✓ Đã chọn.',
+      roadmap: 'Hoàn thành lần lượt <strong>8/8 bậc</strong> (tối thiểu 2/3 câu đúng mỗi bậc) để mở khóa toàn bộ Đấu trường AI.',
+      arena: 'Chọn tình huống T01–T12 ở phía trên và nhập câu trả lời để nhập vai cùng AI!',
+      results: 'Xem lại tổng số bậc đã hoàn thành và điểm XP tích lũy của bạn tại đây.',
+      profile: 'Bạn có thể <strong>đổi ảnh đại diện, cập nhật họ tên/ngành/nghề</strong> và xem biểu đồ mạng nhện 6 miền năng lực số.',
+      pricing: 'Chọn gói dịch vụ phù hợp với lộ trình luyện tập của bạn nhé!'
+    };
+
+    function navigate(tab) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tab}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = btn.className
+          .replace(/bg-\[#B8E7EA\]\/40|text-\[#4A26AB\]|border-\[#4A26AB\]\/20|border/g, '')
+          .trim();
+        if (isActive) {
+          btn.classList.add('bg-[#B8E7EA]/40', 'text-[#4A26AB]', 'border', 'border-[#4A26AB]/20');
+        }
+      });
+
+      const guideEl = document.getElementById('nexi-guide-text');
+      if (guideEl && NEXI_GUIDES[tab]) guideEl.innerHTML = NEXI_GUIDES[tab];
+      if (tab === 'arena') {
+        populateScenarios();
+        renderScenarioDetails(activeSc);
+      }
+      if (tab === 'results') renderResults();
+      if (tab === 'profile') renderProfile();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderScenarioDetails(sc) {
+      if (!sc) return;
+      activeSc = sc;
+      const idEl = document.getElementById('arena-id');
+      const titleEl = document.getElementById('arena-title');
+      const roleEl = document.getElementById('arena-role-ai');
+      const userRoleEl = document.getElementById('arena-role-user');
+      const ctxEl = document.getElementById('arena-context');
+      const dataListEl = document.getElementById('arena-data-list');
+      const taskEl = document.getElementById('arena-task');
+      const productEl = document.getElementById('arena-product');
+      const sel = document.getElementById('scenario-select');
+      if (idEl) idEl.textContent = sc.id;
+      if (titleEl) titleEl.textContent = sc.title;
+      if (roleEl) roleEl.textContent = `${sc.icon || '🤖'} ${sc.role}`;
+      if (userRoleEl) userRoleEl.textContent = sc.userRole || '';
+      if (ctxEl) ctxEl.textContent = sc.ctx;
+      if (dataListEl) dataListEl.innerHTML = (sc.data || []).map(d => `<li>${d}</li>`).join('');
+      if (taskEl) taskEl.textContent = sc.task || '';
+      if (productEl) productEl.textContent = sc.product || '';
+      if (sel) sel.value = sc.id;
+      resetArenaChat();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-nav')?.classList.toggle('hidden');
+    }
+
+    // ==================== BÀI ĐẦU VÀO (PLACEMENT) ====================
+    function renderPlacement() {
+      const list = document.getElementById('pl-questions-list');
+      if (!list) return;
+      const letters = ['A', 'B', 'C'];
+      const pillarStyle = {
+        KS: 'bg-[#4A26AB]/10 text-[#4A26AB]',
+        KM: 'bg-[#9543A7]/10 text-[#9543A7]',
+        KN: 'bg-[#E350A8]/15 text-[#E350A8]'
+      };
+      list.innerHTML = PL_QUESTIONS.map((item, i) => {
+        const picked = plAnswers[item.id];
+        const done = picked !== undefined;
+        return `
+          <div class="p-5 rounded-2xl border-2 transition ${done ? 'border-[#4A26AB] bg-[#4A26AB]/5 shadow-sm' : 'border-gray-200 bg-white'}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-gray-500">Câu ${i + 1} (${item.id})</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${pillarStyle[item.p] || pillarStyle.KS}">Trụ cột ${item.p}</span>
+              </div>
+              ${done ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold">✓ Đã chọn</span>' : ''}
+            </div>
+            <p class="text-base font-bold text-[#21244D] mb-4">${item.q}</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+              ${item.opts.map((opt, oi) => {
+                const isSel = picked === oi;
+                return `
+                  <button onclick="selectPlacement('${item.id}', ${oi})"
+                    class="text-left p-3.5 rounded-xl border-2 text-sm font-semibold transition flex items-start gap-2.5 ${isSel ? 'bg-gradient-to-r from-[#4A26AB] to-[#E350A8] text-white border-transparent shadow-md' : 'bg-white text-[#21244D] border-gray-200 hover:border-[#4A26AB]/50 hover:bg-[#F6F9FB]'}">
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${isSel ? 'bg-white text-[#4A26AB]' : 'bg-[#B8E7EA]/60 text-[#21244D]'}">${letters[oi]}</span>
+                    <span>${opt}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const count = Object.keys(plAnswers).length;
+      const ansEl = document.getElementById('pl-answered');
+      const barEl = document.getElementById('pl-progress-bar');
+      if (ansEl) ansEl.textContent = count;
+      if (barEl) barEl.style.width = `${Math.round((count / PL_QUESTIONS.length) * 100)}%`;
+    }
+
+    function selectPlacement(id, idx) {
+      plAnswers[id] = idx;
+      renderPlacement();
+    }
+
+    function resetPlacement() {
+      plAnswers = {};
+      plDone = false;
+      document.getElementById('pl-result-box')?.classList.add('hidden');
+      renderPlacement();
+      showToast('Đã làm mới bài đầu vào!', 'info');
+    }
+
+    function submitPlacement() {
+      if (Object.keys(plAnswers).length < PL_QUESTIONS.length) {
+        showToast('Hãy chọn đủ 12 câu trước khi nộp bài nhé!', 'warning');
+        return;
+      }
+      let correct = 0;
+      PL_QUESTIONS.forEach(q => { if (plAnswers[q.id] === q.ans) correct++; });
+      plDone = true;
+      addXP(100);
+      const box = document.getElementById('pl-result-box');
+      if (box) {
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-[#B8E7EA] uppercase">Kết quả bài đầu vào</div>
+            <div class="text-2xl font-black mt-1">Bạn trả lời đúng ${correct}/12 câu (+100 XP)</div>
+          </div>
+          <button onclick="navigate('roadmap')" class="px-5 py-2.5 rounded-xl bg-[#B8E7EA] text-[#21244D] font-extrabold text-sm hover:bg-white transition">Mở Bản đồ 8 bậc →</button>
+        </div>`;
+      }
+      renderRoadmap();
+      showToast(`Hoàn thành! Đúng ${correct}/12 câu, đã mở khóa Bản đồ 8 bậc.`, 'success');
+    }
+
+    // ==================== BẢN ĐỒ 8 BẬC (ROADMAP) ====================
+    function renderRoadmap() {
+      const grid = document.getElementById('roadmap-grid');
+      const pill = document.getElementById('roadmap-progress-pill');
+      if (pill) pill.textContent = `Đã đạt: ${completedLevels.size}/8 bậc`;
+      if (!grid) return;
+
+      grid.innerHTML = LEVELS.map(lv => {
+        const passed = completedLevels.has(lv.id);
+        const unlocked = plDone && (lv.id === 1 || completedLevels.has(lv.id - 1) || passed);
+        return `
+          <div class="p-5 rounded-3xl border-2 transition flex flex-col justify-between gap-3 ${passed ? 'bg-emerald-50/60 border-emerald-400' : unlocked ? 'bg-white border-[#4A26AB]/40 shadow-sm hover:shadow-md' : 'bg-gray-50 border-gray-200 opacity-75'}">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${passed ? 'bg-emerald-600 text-white' : unlocked ? 'bg-[#4A26AB] text-white' : 'bg-gray-200 text-gray-600'}">Bậc ${lv.id}</span>
+                <span class="text-xs font-bold ${passed ? 'text-emerald-700' : unlocked ? 'text-[#4A26AB]' : 'text-gray-500'}">${passed ? '✓ Đã đạt' : unlocked ? 'Mở khóa' : '🔒 Khóa'}</span>
+              </div>
+              <h3 class="font-extrabold text-lg text-[#21244D]">${lv.name}</h3>
+              <p class="text-xs text-gray-600 mt-1">${lv.desc}</p>
+            </div>
+            <button onclick="openLevel(${lv.id})" class="w-full py-2.5 rounded-xl text-xs font-extrabold transition ${unlocked ? 'bg-gradient-to-r from-[#4A26AB] to-[#E350A8] text-white hover:opacity-95' : 'bg-gray-200 text-gray-500'}">
+              ${passed ? 'Xem lại bài học' : unlocked ? 'Làm trắc nghiệm →' : 'Chưa mở khóa'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openLevel(id) {
+      if (!plDone) {
+        showToast('Hãy hoàn thành Bài đầu vào (12 câu) để mở khóa Bản đồ 8 bậc!', 'warning');
+        return;
+      }
+      const lv = LEVELS.find(l => l.id === id);
+      if (!lv) return;
+      activeLevelId = id;
+      lessonAnswers = {};
+      document.getElementById('lesson-badge').textContent = `Bậc ${lv.id}`;
+      document.getElementById('lesson-title').textContent = lv.name;
+      document.getElementById('lesson-goal').textContent = lv.desc;
+      document.getElementById('lesson-quiz-status').textContent = '';
+
+      const qList = document.getElementById('lesson-quiz-list');
+      const qs = PL_QUESTIONS.slice((id - 1) % 9, ((id - 1) % 9) + 3);
+      qList.innerHTML = qs.map((q, qi) => `
+        <div class="p-4 rounded-2xl bg-[#F6F9FB] border border-gray-200">
+          <div class="text-sm font-bold text-[#21244D] mb-2">Câu ${qi + 1}: ${q.q}</div>
+          <div class="flex flex-col gap-1.5">
+            ${q.opts.map((o, oi) => `
+              <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                <input type="radio" name="lq-${qi}" value="${oi}" onchange="lessonAnswers[${qi}]=${oi}" class="accent-[#4A26AB]" />
+                <span>${o}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('lesson-detail-container')?.classList.remove('hidden');
+    }
+
+    function submitLessonQuiz() {
+      if (!activeLevelId) return;
+      const qs = PL_QUESTIONS.slice((activeLevelId - 1) % 9, ((activeLevelId - 1) % 9) + 3);
+      let ok = 0;
+      qs.forEach((q, qi) => { if (lessonAnswers[qi] === q.ans) ok++; });
+      const status = document.getElementById('lesson-quiz-status');
+      if (ok >= 2) {
+        if (!completedLevels.has(activeLevelId)) {
+          completedLevels.add(activeLevelId);
+          addXP(80);
+        }
+        status.textContent = `🎉 Đạt ${ok}/3 câu! Đã hoàn thành Bậc ${activeLevelId} (+80 XP).`;
+        renderRoadmap();
+        renderResults();
+        renderProfile();
+        populateScenarios();
+        showToast(`Hoàn thành Bậc ${activeLevelId}!`, 'success');
+      } else {
+        status.textContent = `Bạn đúng ${ok}/3 câu. Cần tối thiểu 2/3 câu đúng để qua bậc.`;
+        showToast('Chưa đạt 2/3 câu đúng, thử lại nhé!', 'warning');
+      }
+    }
+
+    // ==================== ĐẤU TRƯỜNG AI ====================
+    function populateScenarios() {
+      const sel = document.getElementById('scenario-select');
+      const grid = document.getElementById('arena-cards-grid');
+      const allUnlocked = completedLevels.size >= 8;
+      if (sel) {
+        sel.innerHTML = SCENARIOS.map(s => `<option value="${s.id}">${s.id} – ${s.title}</option>`).join('');
+      }
+      if (grid) {
+        grid.innerHTML = SCENARIOS.map(s => {
+          const canOpen = s.id === 'T01' || allUnlocked;
+          const isDone = completedScenarios.has(s.id);
+          return `
+            <button onclick="openScenario('${s.id}')" class="text-left p-3.5 rounded-2xl border-2 transition ${activeSc.id === s.id ? 'border-[#4A26AB] bg-[#4A26AB]/5' : canOpen ? 'border-gray-200 bg-white hover:border-[#4A26AB]/50' : 'border-gray-100 bg-gray-50 opacity-70'}">
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-xs font-extrabold text-[#4A26AB]">${s.id}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isDone ? 'bg-emerald-600 text-white' : s.id === 'T01' ? 'bg-[#B8E7EA]/60 text-[#21244D]' : allUnlocked ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-500'}">${isDone ? '✓ Đã xong' : s.id === 'T01' ? 'Xem thử' : allUnlocked ? 'Đã mở' : '🔒 Khóa'}</span>
+              </div>
+              <div class="text-xs font-bold text-[#21244D] line-clamp-2">${s.title}</div>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function openScenario(id) {
+      const sc = SCENARIOS.find(s => s.id === id);
+      if (!sc) return;
+      if (id !== 'T01' && completedLevels.size < 8) {
+        showToast('Hãy hoàn thành đủ 8/8 bậc để mở khóa tình huống này!', 'warning');
+        return;
+      }
+      activeSc = sc;
+      navigate('arena');
+      renderScenarioDetails(sc);
+      populateScenarios();
+    }
+
+    function resetArenaChat() {
+      arenaTurn = 1;
+      document.getElementById('arena-turn-num').textContent = arenaTurn;
+      const box = document.getElementById('arena-messages');
+      if (box) {
+        box.innerHTML = `<div class="flex items-start gap-2.5 max-w-[88%]">
+          <span class="w-8 h-8 rounded-full bg-[#B8E7EA]/60 border border-[#B8E7EA] flex items-center justify-center text-base shrink-0">${activeSc.icon || '🤖'}</span>
+          <div class="rounded-2xl bg-white border border-gray-200 p-3.5 text-sm text-[#21244D] shadow-xs"><strong>${activeSc.role}:</strong> ${activeSc.first}</div>
+        </div>`;
+      }
+    }
+
+    function sendArenaMessage() {
+      const input = document.getElementById('arena-user-input');
+      const box = document.getElementById('arena-messages');
+      const txt = input?.value.trim();
+      if (!txt || !box) return;
+
+      box.innerHTML += `<div class="flex justify-end"><div class="max-w-[85%] rounded-2xl bg-gradient-to-r from-[#4A26AB] to-[#E350A8] text-white p-3.5 text-sm shadow-sm">${txt}</div></div>`;
+      input.value = '';
+      box.scrollTop = box.scrollHeight;
+
+      const typingId = `typing-${Date.now()}`;
+      box.innerHTML += `<div id="${typingId}" class="flex items-start gap-2.5 max-w-[85%]">
+        <span class="w-8 h-8 rounded-full bg-[#B8E7EA]/60 border border-[#B8E7EA] flex items-center justify-center text-base shrink-0">${activeSc.icon || '🤖'}</span>
+        <div class="rounded-2xl bg-white border border-gray-200 px-4 py-3 text-sm text-gray-500 shadow-xs">Đang nhập <span class="animate-pulse font-extrabold">...</span></div>
+      </div>`;
+      box.scrollTop = box.scrollHeight;
+
+      setTimeout(() => {
+        document.getElementById(typingId)?.remove();
+        arenaTurn++;
+        const turnEl = document.getElementById('arena-turn-num');
+        if (turnEl) turnEl.textContent = arenaTurn;
+        if (!completedScenarios.has(activeSc.id)) {
+          completedScenarios.add(activeSc.id);
+          addXP(30);
+          populateScenarios();
+          renderResults();
+          renderProfile();
+        }
+        box.innerHTML += `<div class="flex items-start gap-2.5 max-w-[88%]">
+          <span class="w-8 h-8 rounded-full bg-[#B8E7EA]/60 border border-[#B8E7EA] flex items-center justify-center text-base shrink-0">${activeSc.icon || '🤖'}</span>
+          <div class="rounded-2xl bg-white border border-gray-200 p-3.5 text-sm text-[#21244D] shadow-xs"><strong>${activeSc.role}:</strong> Cảm ơn em! Hướng xử lý khá rõ ràng. Em có thể bổ sung thêm căn cứ minh chứng hoặc số liệu cụ thể để thuyết phục hơn nhé.</div>
+        </div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 650);
+    }
+
+    function quickFillArena(text) {
+      const inp = document.getElementById('arena-user-input');
+      if (inp) { inp.value = text; inp.focus(); }
+    }
+
+    // ==================== KẾT QUẢ & HUY HIỆU (RESULTS & BADGES) ====================
+    function isBadgeUnlocked(badge) {
+      return badge.levels.every(lv => completedLevels.has(lv));
+    }
+
+    function claimBadge(badgeId) {
+      const b = BADGES.find(x => x.id === badgeId);
+      if (!b || !isBadgeUnlocked(b) || claimedBadges.has(badgeId)) return;
+      claimedBadges.add(badgeId);
+      addXP(40);
+      renderResults();
+      renderProfile();
+      showToast(`🏅 Đã nhận huy hiệu "${b.name}" (+40 XP) và bổ sung vào hồ sơ!`, 'success');
+    }
+
+    function renderResults() {
+      const resLevels = document.getElementById('res-levels');
+      const resXp = document.getElementById('res-xp');
+      const resBadges = document.getElementById('res-badges');
+      if (resLevels) resLevels.textContent = completedLevels.size;
+      if (resXp) resXp.textContent = xp;
+      if (resBadges) resBadges.textContent = claimedBadges.size;
+
+      const grid = document.getElementById('results-badges-grid');
+      if (grid) {
+        grid.innerHTML = BADGES.map(b => {
+          const unlocked = isBadgeUnlocked(b);
+          const claimed = claimedBadges.has(b.id);
+          const doneCount = b.levels.filter(lv => completedLevels.has(lv)).length;
+          return `
+            <div class="p-5 rounded-3xl border-2 transition flex flex-col justify-between gap-4 ${claimed ? 'border-emerald-400 bg-emerald-50/60 shadow-sm' : unlocked ? 'border-[#4A26AB] bg-gradient-to-br from-[#4A26AB]/5 via-[#E350A8]/5 to-white shadow-md' : 'border-gray-200 bg-[#F8FAFC] opacity-85'}">
+              <div class="flex items-start gap-4">
+                <div class="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 shadow-md ring-4 ring-white transition-transform hover:scale-105 ${claimed ? `bg-gradient-to-br ${b.grad} text-white` : unlocked ? `bg-gradient-to-br ${b.grad} text-white` : 'bg-gray-200 text-gray-400'}">${b.svg}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${claimed ? 'bg-emerald-600 text-white' : unlocked ? 'bg-[#4A26AB] text-white' : 'bg-gray-200 text-gray-600'}">${b.stage} • Bậc ${b.levels[0]}–${b.levels[1]}</span>
+                    <span class="text-[11px] font-bold text-gray-500">${b.symbol}</span>
+                  </div>
+                  <h4 class="text-base sm:text-lg font-extrabold text-[#21244D]">${b.name}</h4>
+                  <p class="text-xs text-gray-600 mt-0.5">${b.desc} (Tiến độ: <strong>${doneCount}/2 bậc</strong>)</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-3 border-t border-gray-200/70">
+                <span class="text-xs font-extrabold ${claimed ? 'text-emerald-700' : unlocked ? 'text-[#4A26AB]' : 'text-gray-500'}">${claimed ? '✓ Đã thêm vào hồ sơ' : unlocked ? '🎉 Đã mở khóa!' : '🔒 Hoàn thành đủ 2 bậc để mở'}</span>
+                ${claimed
+                  ? `<button onclick="navigate('profile')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700 transition">Xem trong hồ sơ</button>`
+                  : unlocked
+                    ? `<button onclick="claimBadge('${b.id}')" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#4A26AB] to-[#E350A8] text-white text-xs font-extrabold shadow-sm hover:opacity-95 transition">Nhận huy hiệu (+40 XP)</button>`
+                    : `<button onclick="navigate('roadmap')" class="px-3.5 py-1.5 rounded-xl bg-white border border-gray-300 text-gray-600 text-xs font-bold hover:bg-gray-50 transition">Học tiếp →</button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const missionsEl = document.getElementById('results-missions-list');
+      if (missionsEl) {
+        const missions = [
+          ...BADGES.map(b => {
+            const unlocked = isBadgeUnlocked(b);
+            const claimed = claimedBadges.has(b.id);
+            return {
+              title: `Hoàn thành ${b.stage} (Bậc ${b.levels[0]}–${b.levels[1]}) & nhận huy hiệu "${b.name}"`,
+              done: claimed,
+              actionLabel: unlocked && !claimed ? 'Nhận ngay' : claimed ? 'Đã xong' : 'Mở Bản đồ',
+              action: unlocked && !claimed ? `claimBadge('${b.id}')` : claimed ? `navigate('profile')` : `navigate('roadmap')`
+            };
+          }),
+          {
+            title: `Hoàn thành toàn bộ ${SCENARIOS.length} tình huống nhập vai AI (T01 – T12)`,
+            done: completedScenarios.size >= SCENARIOS.length,
+            actionLabel: completedScenarios.size >= SCENARIOS.length ? 'Đã xong' : `${completedScenarios.size}/12 tình huống`,
+            action: `navigate('arena')`
+          }
+        ];
+        missionsEl.innerHTML = missions.map(m => `
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl border ${m.done ? 'border-emerald-200 bg-emerald-50/50' : 'border-gray-200 bg-[#F8FAFC]'}">
+            <div class="flex items-center gap-3">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${m.done ? 'bg-emerald-600 text-white' : 'bg-gray-200 text-gray-600'}">${m.done ? '✓' : '○'}</span>
+              <span class="text-sm font-bold ${m.done ? 'text-emerald-900' : 'text-[#21244D]'}">${m.title}</span>
+            </div>
+            <button onclick="${m.action}" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition ${m.done ? 'bg-emerald-100 text-emerald-700' : 'bg-[#4A26AB] text-white hover:opacity-90'}">${m.actionLabel}</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ==================== HỒ SƠ NĂNG LỰC (PROFILE) ====================
+    function renderProfile() {
+      const pct = Math.round((completedLevels.size / 8) * 100);
+      const statLevels = document.getElementById('profile-stat-levels');
+      const statXp = document.getElementById('profile-stat-xp');
+      if (statLevels) statLevels.textContent = `${completedLevels.size}/8`;
+      if (statXp) statXp.textContent = `${xp} XP`;
+
+      const dlBtn = document.getElementById('btn-download-profile');
+      if (dlBtn) {
+        const allDone = completedLevels.size >= 8 && completedScenarios.size >= SCENARIOS.length;
+        dlBtn.classList.toggle('hidden', !allDone);
+      }
+
+      const pillarsEl = document.getElementById('profile-pillars-grid');
+      if (pillarsEl) {
+        const pillars = [
+          { code: 'KS', name: 'Năng lực số', icon: '💻', val: pct, color: 'from-[#4A26AB] to-[#9543A7]', text: 'text-[#4A26AB]', bg: 'from-[#4A26AB]/5' },
+          { code: 'KM', name: 'Kỹ năng mềm', icon: '🤝', val: pct, color: 'from-[#9543A7] to-[#E350A8]', text: 'text-[#9543A7]', bg: 'from-[#9543A7]/5' },
+          { code: 'KN', name: 'Kỹ năng nghề', icon: '🎓', val: pct, color: 'from-[#21244D] to-[#4A26AB]', text: 'text-[#21244D]', bg: 'from-[#B8E7EA]/30' }
+        ];
+        pillarsEl.innerHTML = pillars.map(p => `
+          <div class="p-5 rounded-2xl border-2 border-gray-100 bg-gradient-to-br ${p.bg} to-white hover:border-[#4A26AB]/40 hover:shadow-md transition-all duration-200 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-10 h-10 rounded-xl bg-white shadow-xs border border-gray-100 flex items-center justify-center text-lg">${p.icon}</span>
+                <div>
+                  <div class="text-xs font-extrabold ${p.text} uppercase">${p.code}</div>
+                  <div class="text-sm font-extrabold text-[#21244D]">${p.name}</div>
+                </div>
+              </div>
+              <span class="text-2xl font-black ${p.text}">${p.val}%</span>
+            </div>
+            <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r ${p.color} transition-all duration-500" style="width:${p.val}%"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const profileBadgesEl = document.getElementById('profile-badges-grid');
+      if (profileBadgesEl) {
+        profileBadgesEl.innerHTML = BADGES.map(b => {
+          const unlocked = isBadgeUnlocked(b);
+          const claimed = claimedBadges.has(b.id) || unlocked;
+          return `
+            <div class="p-4 rounded-2xl border-2 text-center space-y-2 transition ${claimed ? 'border-emerald-300 bg-emerald-50/50 shadow-xs' : 'border-dashed border-gray-200 bg-gray-50/60 opacity-65'}">
+              <div class="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center shadow-md ring-4 ring-white ${claimed ? `bg-gradient-to-br ${b.grad} text-white` : 'bg-gray-200 text-gray-400'}">${b.svg}</div>
+              <div class="text-xs font-extrabold text-[#21244D]">${b.name}</div>
+              <div class="text-[11px] font-semibold ${claimed ? 'text-emerald-700' : 'text-gray-500'}">${claimed ? `✓ ${b.stage} • Đã đạt` : `${b.stage} • Chưa nhận`}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const domains = [
+        { name: '1. Khai thác dữ liệu', val: pct },
+        { name: '2. Giao tiếp số', val: pct },
+        { name: '3. Sáng tạo nội dung', val: pct },
+        { name: '4. An toàn số', val: pct },
+        { name: '5. Giải quyết vấn đề', val: pct },
+        { name: '6. Ứng dụng AI', val: pct }
+      ];
+
+      const listEl = document.getElementById('domains-list');
+      if (listEl) {
+        listEl.innerHTML = domains.map(d => `
+          <div class="p-3.5 rounded-2xl border border-gray-100 bg-[#F8FAFC] space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs sm:text-sm font-extrabold text-[#21244D]">
+              <span>${d.name}</span>
+              <span class="text-[#4A26AB]">${d.val}%</span>
+            </div>
+            <div class="w-full h-2.5 bg-gray-200/70 rounded-full overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-[#4A26AB] to-[#E350A8] transition-all duration-500" style="width:${d.val}%"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const radar = document.getElementById('radar-svg');
+      if (radar) {
+        const cx = 130, cy = 130, maxR = 88;
+        const pts = (scale) => domains.map((_, i) => {
+          const a = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+          return `${(cx + Math.cos(a) * maxR * scale).toFixed(1)},${(cy + Math.sin(a) * maxR * scale).toFixed(1)}`;
+        }).join(' ');
+        const dataPts = domains.map((d, i) => {
+          const a = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+          const s = Math.max(0.12, d.val / 100);
+          return `${(cx + Math.cos(a) * maxR * s).toFixed(1)},${(cy + Math.sin(a) * maxR * s).toFixed(1)}`;
+        }).join(' ');
+        const labels = domains.map((d, i) => {
+          const a = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+          const lx = cx + Math.cos(a) * (maxR + 22);
+          const ly = cy + Math.sin(a) * (maxR + 22);
+          return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="800" fill="#21244D">${d.val}%</text>`;
+        }).join('');
+        radar.innerHTML = `
+          <polygon points="${pts(1)}" fill="none" stroke="#B8E7EA" stroke-width="2"/>
+          <polygon points="${pts(0.66)}" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+          <polygon points="${pts(0.33)}" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+          <polygon points="${dataPts}" fill="rgba(74,38,171,0.22)" stroke="#4A26AB" stroke-width="2.5"/>
+          ${labels}
+        `;
+      }
+    }
+
+    function downloadProfile() {
+      const name = document.getElementById('profile-display-name')?.textContent || 'Nguyễn Văn A';
+      const majorLine = document.getElementById('profile-display-major')?.textContent || 'Ngành: Quản trị chất lượng giáo dục';
+      const careerLine = document.getElementById('profile-display-career')?.textContent || 'Định hướng nghề: Chuyên viên Bảo đảm chất lượng';
+      const avatarSrc = document.getElementById('profile-avatar-img')?.src || 'https://placehold.co/96x96/B8E7EA/21244D?text=NA';
+      const radarMarkup = document.getElementById('radar-svg')?.outerHTML || '';
+      const pct = Math.round((completedLevels.size / 8) * 100);
+      const pillars = [
+        { code: 'KS', name: 'Năng lực số', val: pct, color: 'linear-gradient(90deg,#4A26AB,#9543A7)' },
+        { code: 'KM', name: 'Kỹ năng mềm', val: pct, color: 'linear-gradient(90deg,#9543A7,#E350A8)' },
+        { code: 'KN', name: 'Kỹ năng nghề', val: pct, color: 'linear-gradient(90deg,#B8E7EA,#4A26AB)' }
+      ];
+      const domains = [
+        { name: '1. Khai thác dữ liệu', val: pct },
+        { name: '2. Giao tiếp số', val: pct },
+        { name: '3. Sáng tạo nội dung', val: pct },
+        { name: '4. An toàn số', val: pct },
+        { name: '5. Giải quyết vấn đề', val: pct },
+        { name: '6. Ứng dụng AI', val: pct }
+      ];
+      const completedScList = SCENARIOS.filter(s => completedScenarios.has(s.id)).slice(0, 8);
+      const cvHtml = `<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>CV Năng lực - ${name}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: A4; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, sans-serif; margin: 0; color: #21244D; background: #F1F5F9; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { max-width: 820px; margin: 20px auto; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(33,36,77,0.12); display: grid; grid-template-columns: 32% 68%; min-height: 1040px; }
+    .sidebar { background: #21244D; color: #fff; padding: 28px 22px; display: flex; flex-direction: column; gap: 20px; }
+    .avatar { width: 112px; height: 112px; border-radius: 20px; object-fit: cover; border: 4px solid rgba(184,231,234,0.6); margin: 0 auto; display: block; }
+    .side-title { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #B8E7EA; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 6px; margin-bottom: 10px; }
+    .bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.18); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; border-radius: 99px; }
+    .main { padding: 30px 28px; display: flex; flex-direction: column; gap: 18px; }
+    .header-name { font-size: 28px; font-weight: 900; margin: 0; color: #21244D; }
+    .header-role { font-size: 14px; font-weight: 700; color: #4A26AB; margin: 4px 0 0; }
+    .section-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #4A26AB; border-bottom: 2px solid #B8E7EA; padding-bottom: 5px; margin-bottom: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px 12px; font-size: 12px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 99px; background: #B8E7EA; color: #21244D; font-size: 11px; font-weight: 800; margin-right: 6px; }
+    .radar-wrap { display: flex; justify-content: center; align-items: center; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 10px; }
+    .radar-wrap svg { width: 190px; height: 190px; }
+    .print-bar { max-width: 820px; margin: 16px auto 0; display: flex; justify-content: flex-end; gap: 10px; }
+    .btn { font-family: 'Inter', system-ui, -apple-system, sans-serif; padding: 10px 18px; border: none; border-radius: 10px; background: linear-gradient(90deg,#4A26AB,#E350A8); color: #fff; font-weight: 700; letter-spacing: 0.01em; cursor: pointer; font-size: 13px; }
+    @media print { body { background: #fff; } .print-bar { display: none; } .page { margin: 0; box-shadow: none; border-radius: 0; min-height: auto; } }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <button class="btn" onclick="window.print()">📥 Lưu dưới dạng PDF (A4)</button>
+  </div>
+  <div class="page">
+    <aside class="sidebar">
+      <img src="${avatarSrc}" class="avatar" alt="Ảnh đại diện" />
+      <div style="text-align:center;">
+        <div style="font-size:11px;color:#B8E7EA;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">Hồ sơ ứng viên</div>
+        <div style="font-size:12px;margin-top:4px;font-weight:600;color:rgba(255,255,255,0.92);">${majorLine}</div>
+      </div>
+
+      <div>
+        <div class="side-title">Học vấn & Định hướng</div>
+        <div style="font-size:12px;line-height:1.65;color:rgba(255,255,255,0.92);">
+          <strong>Ngành:</strong> ${majorLine.replace('Ngành: ', '')}<br/>
+          <strong>Vị trí mục tiêu:</strong> ${careerLine.replace('Định hướng nghề: ', '')}
+        </div>
+      </div>
+
+      <div>
+        <div class="side-title">Khung năng lực cốt lõi</div>
+        ${pillars.map(p => `
+          <div style="margin-bottom:10px;font-size:12px;">
+            <div style="display:flex;justify-content:space-between;"><span><strong>${p.code}</strong> – ${p.name}</span><span>${p.val}%</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${p.val}%;background:${p.color};"></div></div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div>
+        <div class="side-title">Chứng nhận chuyên môn</div>
+        <div style="font-size:12px;line-height:1.65;color:rgba(255,255,255,0.92);">
+          • Hoàn thành chương trình đào tạo thực hành năng lực NextU (${completedLevels.size}/8 cấp độ)<br/>
+          • Thực hành xử lý ${completedScenarios.size}/${SCENARIOS.length} tình huống nghiệp vụ mô phỏng (AI)<br/>
+          • Đáp ứng Khung Năng lực số theo Thông tư 02/2025/TT-BGDĐT
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div>
+        <h1 class="header-name">${name}</h1>
+        <p class="header-role">${careerLine.replace('Định hướng nghề: ', '') || 'Chuyên viên Bảo đảm chất lượng'}</p>
+        <div style="margin-top:10px;">
+          <span class="badge">KS • KM • KN</span>
+          <span class="badge" style="background:#4A26AB;color:#fff;">Bậc ${completedLevels.size}/8</span>
+          <span class="badge" style="background:#E350A8;color:#fff;">${completedScenarios.size}/12 Tình huống AI</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Tóm tắt năng lực</div>
+        <p style="font-size:12.5px;line-height:1.6;margin:0;color:#334155;">
+          Sinh viên có năng lực, đã hoàn thành lộ trình luyện tập 8 bậc và ${completedScenarios.size} tình huống nhập vai thực tế cùng AI trên nền tảng NextU. Có năng lực sắp xếp minh chứng kiểm định, rà soát phiếu khảo sát, kiểm chứng dữ liệu AI và xử lý tình huống bảo đảm chất lượng.
+        </p>
+      </div>
+
+      <div>
+        <div class="section-title">6 Miền năng lực số (Thông tư 02/2025/TT-BGDĐT)</div>
+        <div class="grid-2" style="align-items:center;">
+          <div class="radar-wrap">${radarMarkup}</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${domains.map(d => `
+              <div style="font-size:11.5px;">
+                <div style="display:flex;justify-content:space-between;font-weight:700;"><span>${d.name}</span><span style="color:#4A26AB;">${d.val}%</span></div>
+                <div style="height:6px;background:#E2E8F0;border-radius:99px;overflow:hidden;margin-top:3px;"><div style="height:100%;width:${d.val}%;background:linear-gradient(90deg,#4A26AB,#E350A8);"></div></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Kinh nghiệm thực hành tình huống nghề nghiệp (AI)</div>
+        <div class="grid-2">
+          ${(completedScList.length ? completedScList : SCENARIOS.slice(0, 6)).map(s => `
+            <div class="card">
+              <div style="font-weight:800;color:#4A26AB;margin-bottom:2px;">${s.id} – ${s.title}</div>
+              <div style="color:#475569;">Sản phẩm: ${s.product}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </main>
+  </div>
+  <script>
+    window.addEventListener('load', () => { setTimeout(() => window.print(), 400); });
+  <\/script>
+</body>
+</html>`;
+
+      const win = window.open('', '_blank');
+      if (!win) {
+        showToast('Trình duyệt đang chặn cửa sổ bật lên. Hãy cho phép popup để xuất PDF!', 'warning');
+        return;
+      }
+      win.document.open();
+      win.document.write(cvHtml);
+      win.document.close();
+      showToast('Đã mở bản CV chuẩn A4! Chọn "Lưu dưới dạng PDF" để tải về.', 'success');
+    }
+
+    // ==================== NEXI NỔI & KÉO THẢ ====================
+    let nexiDragged = false;
+    function toggleNexiBubble() {
+      if (nexiDragged) { nexiDragged = false; return; }
+      document.getElementById('nexi-bubble')?.classList.toggle('hidden');
+    }
+
+    function askNexi() {
+      const inp = document.getElementById('nexi-chat-input');
+      const guide = document.getElementById('nexi-guide-text');
+      const q = inp?.value.trim();
+      if (!q || !guide) return;
+      guide.innerHTML = `Bạn vừa hỏi: <em>"${q}"</em>.<br/>Gợi ý: Hãy hoàn thành <strong>Bài đầu vào</strong> → <strong>Bản đồ 8 bậc</strong> để mở khóa đầy đủ <strong>Đấu trường AI</strong> nhé!`;
+      inp.value = '';
+    }
+
+    function initNexiDrag() {
+      const floater = document.getElementById('nexi-floater');
+      const handles = [document.getElementById('nexi-drag-handle'), document.getElementById('nexi-avatar-btn')].filter(Boolean);
+      if (!floater) return;
+      handles.forEach(h => {
+        let sx = 0, sy = 0, ox = 0, oy = 0, active = false;
+        const start = (cx, cy) => {
+          active = true; nexiDragged = false;
+          const r = floater.getBoundingClientRect();
+          sx = cx; sy = cy; ox = r.left; oy = r.top;
+          floater.style.right = 'auto';
+          floater.style.left = `${ox}px`;
+          floater.style.top = `${oy}px`;
+        };
+        const move = (cx, cy) => {
+          if (!active) return;
+          if (Math.abs(cx - sx) > 5 || Math.abs(cy - sy) > 5) nexiDragged = true;
+          const nl = Math.max(8, Math.min(window.innerWidth - floater.offsetWidth - 8, ox + (cx - sx)));
+          const nt = Math.max(8, Math.min(window.innerHeight - floater.offsetHeight - 8, oy + (cy - sy)));
+          floater.style.left = `${nl}px`;
+          floater.style.top = `${nt}px`;
+        };
+        const end = () => { active = false; };
+        h.addEventListener('mousedown', e => start(e.clientX, e.clientY));
+        window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+        window.addEventListener('mouseup', end);
+        h.addEventListener('touchstart', e => { const t = e.touches[0]; start(t.clientX, t.clientY); }, { passive: true });
+        window.addEventListener('touchmove', e => { if (!active) return; const t = e.touches[0]; move(t.clientX, t.clientY); }, { passive: true });
+        window.addEventListener('touchend', end);
+      });
+    }
+  </script>
+</body>
+</html>
